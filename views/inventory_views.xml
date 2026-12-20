@@ -1,0 +1,26 @@
+<odoo>
+  <record id="view_booking_inventory_list" model="ir.ui.view">
+    <field name="name">meb.booking.inventory.list</field>
+    <field name="model">meb.booking.inventory</field>
+    <field name="arch" type="xml">
+      <list string="Customer Sheet Inventory" create="0" edit="0" delete="0">
+        <field name="booking_id" string="Booking / Job"/>
+        <field name="partner_id"/>
+        <field name="sheet_product_id" string="Sheet Type"/>
+        <field name="planned_qty"/>
+        <field name="received_qty" string="Accepted Sheets"/>
+        <field name="consumed_qty"/>
+        <field name="on_hand_qty" string="In Inventory" sum="Total in Inventory"/>
+        <field name="work_done" widget="boolean"/>
+        <field name="company_id" groups="base.group_multi_company"/>
+      </list>
+    </field>
+  </record>
+  <record id="action_booking_inventory" model="ir.actions.act_window">
+    <field name="name">Customer Sheet Inventory</field>
+    <field name="res_model">meb.booking.inventory</field>
+    <field name="view_mode">list</field>
+    <field name="domain">[('on_hand_qty', '&gt;', 0)]</field>
+    <field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/>
+  </record>
+</odoo>

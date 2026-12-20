@@ -1,0 +1,145 @@
+<odoo>
+  <record id="view_carpenter_login_wizard" model="ir.ui.view"><field name="name">meb.carpenter.login.form</field><field name="model">meb.carpenter.login</field><field name="arch" type="xml"><form string="Carpenter Website Login"><group><field name="partner_id"/><field name="login" required="1"/><field name="password" password="True" required="1" minlength="7" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{7,}" title="At least 7 characters with a letter and a number."/><field name="confirm_password" password="True" required="1" minlength="7"/></group><p>Use at least 7 characters with a letter and a number. Passwords are stored as a secure hash; share the username and password directly with the carpenter.</p><footer><button name="action_save" type="object" string="Save Login" class="oe_highlight"/><button string="Cancel" special="cancel"/></footer></form></field></record>
+  <record id="view_cutting_type_list" model="ir.ui.view"><field name="name">meb.cutting.type.list</field><field name="model">meb.cutting.list.type</field><field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="code"/><field name="active"/><field name="company_id" groups="base.group_multi_company"/></list></field></record>
+  <record id="view_cutting_type_form" model="ir.ui.view"><field name="name">meb.cutting.type.form</field><field name="model">meb.cutting.list.type</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="code"/><field name="sequence"/><field name="active"/><field name="company_id" groups="base.group_multi_company"/></group></sheet></form></field></record>
+  <record id="action_cutting_types" model="ir.actions.act_window"><field name="name">Cutting List Types</field><field name="res_model">meb.cutting.list.type</field><field name="view_mode">list,form</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="product_meb_fields" model="ir.ui.view"><field name="name">product.template.meb</field><field name="model">product.template</field><field name="inherit_id" ref="product.product_template_form_view"/><field name="arch" type="xml"><xpath expr="//notebook" position="inside"><page string="MEB" groups="meb.group_meb_manager"><group><field name="meb_product_kind"/><field name="meb_sheet_length_in" invisible="meb_product_kind != 'sheet'"/><field name="meb_sheet_width_in" invisible="meb_product_kind != 'sheet'"/><field name="meb_sheet_length_cm" invisible="meb_product_kind != 'sheet'"/><field name="meb_sheet_width_cm" invisible="meb_product_kind != 'sheet'"/><field name="meb_allow_rotation" invisible="meb_product_kind != 'sheet'"/><field name="meb_sheet_length_mm" invisible="meb_product_kind != 'sheet'"/><field name="meb_sheet_width_mm" invisible="meb_product_kind != 'sheet'"/><field name="meb_sheet_thickness_mm" invisible="meb_product_kind != 'sheet'"/></group><p>Active sheet types are available automatically in booking forms. MEB booking prices exclude taxes.</p></page></xpath></field></record>
+  <record id="partner_meb_button" model="ir.ui.view"><field name="name">res.partner.meb.bookings</field><field name="model">res.partner</field><field name="inherit_id" ref="base.view_partner_form"/><field name="arch" type="xml"><xpath expr="//div[@name='button_box']" position="inside"><button name="action_view_meb_bookings" type="object" class="oe_stat_button" icon="fa-scissors" groups="meb.group_meb_user"><field name="meb_booking_count" widget="statinfo" string="Bookings"/></button><button name="action_manage_carpenter_login" type="object" string="Carpenter Login" class="oe_stat_button" icon="fa-key" groups="meb.group_meb_manager" invisible="not id or not meb_is_carpenter"/></xpath><xpath expr="//sheet" position="inside"><field name="meb_is_carpenter" invisible="1"/></xpath></field></record>
+  <record id="sale_meb_button" model="ir.ui.view"><field name="name">sale.order.meb.booking</field><field name="model">sale.order</field><field name="inherit_id" ref="sale.view_order_form"/><field name="arch" type="xml"><xpath expr="//div[@name='button_box']" position="inside"><button name="action_view_meb_booking" type="object" string="MEB Booking" class="oe_stat_button" icon="fa-scissors" invisible="not meb_booking_id" groups="meb.group_meb_user"/><field name="meb_booking_id" invisible="True"/></xpath></field></record>
+  <record id="view_edging_type_list" model="ir.ui.view">
+    <field name="name">meb.edging.type.list</field><field name="model">product.product</field><field name="priority">90</field>
+    <field name="arch" type="xml"><list string="Edging Types" editable="bottom" open_form_view="1">
+      <field name="name" string="Edging Type"/><field name="default_code" optional="hide"/>
+      <field name="list_price" string="Price per Foot" widget="monetary"/>
+      <field name="uom_id" string="Unit"/><field name="sale_ok" optional="hide"/>
+      <field name="taxes_id" widget="many2many_tags" optional="hide"/>
+      <field name="company_id" groups="base.group_multi_company"/><field name="currency_id" column_invisible="True"/>
+    </list></field>
+  </record>
+  <record id="view_edging_type_form" model="ir.ui.view">
+    <field name="name">meb.edging.type.form</field><field name="model">product.product</field><field name="priority">90</field>
+    <field name="arch" type="xml"><form string="Edging Type"><sheet>
+      <field name="meb_product_kind" invisible="1"/><field name="type" invisible="1"/><field name="invoice_policy" invisible="1"/><field name="currency_id" invisible="1"/>
+      <div class="oe_title"><label for="name" string="Edging Type"/><h1><field name="name" placeholder="e.g. PVC 1 mm"/></h1></div>
+      <group><group><field name="list_price" string="Price per Foot" widget="monetary"/><field name="uom_id" string="Unit"/><field name="default_code"/></group>
+        <group><field name="sale_ok"/><field name="taxes_id" widget="many2many_tags"/><field name="company_id" groups="base.group_multi_company"/><field name="active"/></group></group>
+      <p>Use ft as the unit. Booking edging total = billable feet × price per foot, before taxes. Customer pricelists can set a different rate.</p>
+    </sheet></form></field>
+  </record>
+  <record id="view_sheet_type_list" model="ir.ui.view">
+    <field name="name">meb.sheet.type.list</field><field name="model">product.product</field><field name="priority">90</field>
+    <field name="arch" type="xml"><list string="Sheet Types" editable="bottom" open_form_view="1">
+      <field name="name" string="Sheet Type"/>
+      <field name="meb_sheet_length_in"/><field name="meb_sheet_width_in"/><field name="meb_sheet_thickness_mm"/>
+      <field name="meb_sheet_length_mm" column_invisible="True"/><field name="meb_sheet_width_mm" column_invisible="True"/>
+      <field name="meb_allow_rotation"/>
+      <field name="company_id" groups="base.group_multi_company"/><field name="currency_id" column_invisible="True"/>
+    </list></field>
+  </record>
+  <record id="view_sheet_type_form" model="ir.ui.view">
+    <field name="name">meb.sheet.type.form</field><field name="model">product.product</field><field name="priority">90</field>
+    <field name="arch" type="xml"><form string="Sheet Type"><sheet>
+      <field name="meb_product_kind" invisible="1"/><field name="type" invisible="1"/><field name="invoice_policy" invisible="1"/><field name="currency_id" invisible="1"/>
+      <div class="oe_title"><label for="name" string="Sheet Type"/><h1><field name="name" placeholder="e.g. MDF 18 mm"/></h1></div>
+      <group><group><field name="default_code"/></group>
+        <group><field name="company_id" groups="base.group_multi_company"/><field name="active"/></group></group>
+      <group string="Sheet Dimensions">
+        <group><field name="meb_sheet_length_in"/><field name="meb_sheet_width_in"/><field name="meb_sheet_thickness_mm"/></group>
+        <group><field name="meb_sheet_length_cm"/><field name="meb_sheet_width_cm"/><field name="meb_sheet_length_mm"/><field name="meb_sheet_width_mm"/></group>
+      </group>
+      <group><field name="meb_allow_rotation"/></group>
+      <p>Sheet types describe customer or market material for the cutting layout. Sheets are not sold here. Enter the cutting price per sheet on the booking.</p>
+    </sheet></form></field>
+  </record>
+  <record id="action_sheets" model="ir.actions.act_window"><field name="name">Sheet Types</field><field name="res_model">product.product</field><field name="view_mode">list,form</field><field name="domain">[('meb_product_kind','=','sheet')]</field><field name="context" eval="{'default_meb_product_kind':'sheet','default_sale_ok':False,'default_purchase_ok':False,'default_list_price':0,'default_type':'service','default_invoice_policy':'order','default_uom_id': ref('uom.product_uom_unit'), 'default_meb_sheet_length_mm':2438.4, 'default_meb_sheet_width_mm':1219.2}"/><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_edging" model="ir.actions.act_window"><field name="name">Edging Types</field><field name="res_model">product.product</field><field name="view_mode">list,form</field><field name="domain">[('meb_product_kind','=','edging')]</field><field name="context" eval="{'default_meb_product_kind':'edging','default_type':'service','default_invoice_policy':'order','default_uom_id': ref('uom.product_uom_foot')}"/><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_edging_list_view" model="ir.actions.act_window.view"><field name="sequence">1</field><field name="view_mode">list</field><field name="view_id" ref="view_edging_type_list"/><field name="act_window_id" ref="action_edging"/></record>
+  <record id="action_edging_form_view" model="ir.actions.act_window.view"><field name="sequence">2</field><field name="view_mode">form</field><field name="view_id" ref="view_edging_type_form"/><field name="act_window_id" ref="action_edging"/></record>
+  <record id="action_sheets_list_view" model="ir.actions.act_window.view"><field name="sequence">1</field><field name="view_mode">list</field><field name="view_id" ref="view_sheet_type_list"/><field name="act_window_id" ref="action_sheets"/></record>
+  <record id="action_sheets_form_view" model="ir.actions.act_window.view"><field name="sequence">2</field><field name="view_mode">form</field><field name="view_id" ref="view_sheet_type_form"/><field name="act_window_id" ref="action_sheets"/></record>
+  <record id="action_charges" model="ir.actions.act_window"><field name="name">Extra Charges</field><field name="res_model">product.product</field><field name="view_mode">list,form</field><field name="domain">[('meb_product_kind','=','charge')]</field><field name="context">{'default_meb_product_kind':'charge','default_type':'service','default_invoice_policy':'order'}</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_carpenters" model="ir.actions.act_window"><field name="name">Carpenters</field><field name="res_model">res.partner</field><field name="view_mode">list,form,kanban</field><field name="domain" eval="['|','|',('category_id','in',[ref('partner_tag_carpenter')]),('meb_carpenter_booking_ids','!=',False),('meb_carpenter_project_ids','!=',False)]"/><field name="context" eval="{'default_category_id':[(4,ref('partner_tag_carpenter'))], 'meb_contact_role':'carpenter'}"/><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_customers" model="ir.actions.act_window"><field name="name">Customers</field><field name="res_model">res.partner</field><field name="view_mode">list,form,kanban</field><field name="domain" eval="['|','|',('category_id','in',[ref('partner_tag_customer')]),('meb_customer_booking_ids','!=',False),('meb_customer_project_ids','!=',False)]"/><field name="context" eval="{'default_category_id':[(4,ref('partner_tag_customer'))], 'meb_contact_role':'customer'}"/><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+
+  <record id="partner_meb_records" model="ir.ui.view">
+    <field name="name">res.partner.meb.records</field><field name="model">res.partner</field><field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml"><xpath expr="//notebook" position="inside">
+      <page string="MEB Customer Record" groups="meb.group_meb_user" name="meb_customer_record">
+        <button name="%(action_customer_ledger)d" type="action" string="Customer Ledger" context="{'default_partner_id': id}" groups="account.group_account_invoice,account.group_account_readonly"/>
+        <p>All orders for this customer. Open an order for its cutting list, sheets, invoice and payment history.</p>
+        <field name="meb_customer_order_ids" readonly="1"><list create="0" delete="0" decoration-muted="state == 'cancel'">
+          <field name="name" string="Order No."/><field name="order_date"/><field name="carpenter_id"/><field name="job_detail"/><field name="delivery_date" optional="hide"/>
+          <field name="order_job_count" string="Jobs"/><field name="order_panels" string="Panels"/><field name="order_edging_ft" string="Edging ft" optional="hide"/><field name="billing_partner_id"/><field name="work_done"/>
+          <field name="order_total"/><field name="order_received" string="Paid / Settled"/><field name="order_balance" string="Pending"/><field name="order_payment_status" widget="badge"/><field name="state"/><field name="currency_id" column_invisible="True"/>
+          <button name="action_view_booking" type="object" string="Open Order" icon="fa-external-link"/>
+        </list></field>
+      </page>
+      <page string="MEB Carpenter Jobs" groups="meb.group_meb_user" name="meb_carpenter_jobs">
+        <button name="%(action_customer_ledger)d" type="action" string="Carpenter Ledger" context="{'default_partner_id': id}" groups="account.group_account_invoice,account.group_account_readonly"/>
+        <p>All customers and orders handled by this carpenter. Billed To identifies who owes the pending amount for each order.</p>
+        <field name="meb_carpenter_order_ids" readonly="1"><list create="0" delete="0" decoration-muted="state == 'cancel'">
+          <field name="name" string="Order No."/><field name="order_date"/><field name="partner_id" string="Customer"/><field name="job_detail"/><field name="delivery_date" optional="hide"/>
+          <field name="order_job_count" string="Jobs"/><field name="order_panels" string="Panels"/><field name="order_edging_ft" string="Edging ft" optional="hide"/><field name="billing_partner_id"/><field name="work_done"/>
+          <field name="order_total"/><field name="order_received" string="Paid / Settled"/><field name="order_balance" string="Pending"/><field name="order_payment_status" widget="badge"/><field name="state"/><field name="currency_id" column_invisible="True"/>
+          <button name="action_view_booking" type="object" string="Open Order" icon="fa-external-link"/>
+        </list></field>
+      </page>
+      <page string="Credit History" groups="meb.group_meb_user" name="meb_credit_history">
+        <p>Orders billed to this account. The customer owes customer-billed jobs; the carpenter owes carpenter-billed jobs. Draft and cancelled orders do not count toward Amount Owed.</p>
+        <field name="meb_billed_order_ids" readonly="1"><list create="0" delete="0" decoration-muted="state in ['draft','cancel']">
+          <field name="name" string="Order No."/><button name="action_view_booking" type="object" string="Open Order" icon="fa-external-link"/>
+          <field name="order_date"/><field name="partner_id" string="Customer"/><field name="carpenter_id"/><field name="order_total"/>
+          <field name="order_received" string="Paid / Settled"/><field name="order_balance" string="Pending"/><field name="state" widget="badge"/>
+          <field name="company_id" groups="base.group_multi_company"/><field name="currency_id" column_invisible="True"/>
+        </list></field>
+        <group string="Payment History" groups="account.group_account_invoice,account.group_account_readonly">
+          <field name="meb_payment_ids" nolabel="1" readonly="1"><list create="0" delete="0">
+            <field name="date"/><field name="name"/><field name="meb_booking_id"/><field name="meb_paid_by_id"/>
+            <field name="journal_id" string="Cash / Bank"/><field name="amount"/><field name="currency_id"/><field name="state" widget="badge"/>
+          </list></field>
+        </group>
+      </page>
+      <page string="Pending Payments" groups="meb.group_meb_user" name="meb_pending_payments">
+        <p>Only confirmed bookings and projects with an outstanding balance are shown.</p>
+        <field name="meb_pending_billed_order_ids" nolabel="1" readonly="1"><list create="0" delete="0">
+          <field name="name" string="Order No."/><button name="action_view_booking" type="object" string="Open Order" icon="fa-external-link"/>
+          <field name="order_date"/><field name="partner_id" string="Customer / Project"/><field name="carpenter_id"/>
+          <field name="order_total"/><field name="order_received" string="Paid / Settled"/><field name="order_balance" string="Pending"/>
+          <field name="state" widget="badge"/><field name="company_id" groups="base.group_multi_company"/><field name="currency_id" column_invisible="True"/>
+        </list></field>
+      </page>
+    </xpath></field>
+  </record>
+  <record id="view_partner_meb_list" model="ir.ui.view">
+    <field name="name">res.partner.meb.list</field><field name="model">res.partner</field><field name="priority">90</field>
+    <field name="arch" type="xml"><list string="MEB Contacts">
+      <field name="name"/><field name="ref" string="Code"/><field name="phone"/>
+      <field name="meb_order_carpenter_ids" widget="many2many_tags" column_invisible="context.get('meb_contact_role') != 'customer'"/>
+      <field name="meb_order_customer_ids" widget="many2many_tags" column_invisible="context.get('meb_contact_role') != 'carpenter'"/>
+      <field name="meb_booking_count" string="Related Orders"/><field name="meb_billed_total"/><field name="meb_settled_total"/><field name="meb_balance" sum="Total Owed"/>
+      <field name="meb_currency_id" column_invisible="True"/><field name="company_id" groups="base.group_multi_company"/>
+    </list></field>
+  </record>
+  <record id="view_partner_meb_form" model="ir.ui.view">
+    <field name="name">res.partner.meb.form</field><field name="model">res.partner</field><field name="inherit_id" ref="partner_meb_records"/><field name="mode">primary</field><field name="priority">90</field>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="attributes"><attribute name="class">o_meb_contact</attribute></xpath>
+      <xpath expr="//sheet/notebook" position="before">
+        <group string="Credit Balance — Current Company" groups="meb.group_meb_user">
+          <field name="meb_currency_id" invisible="True"/><field name="meb_billed_total"/><field name="meb_settled_total"/><field name="meb_balance"/>
+        </group>
+      </xpath>
+      <xpath expr="//sheet/notebook/page[@autofocus]" position="attributes"><attribute name="autofocus"/></xpath>
+      <xpath expr="//sheet/notebook/page[1]" position="before">
+        <xpath expr="//page[@name='meb_customer_record']" position="move"/>
+        <xpath expr="//page[@name='meb_carpenter_jobs']" position="move"/>
+      </xpath>
+      <xpath expr="//page[@name='meb_customer_record']" position="attributes"><attribute name="invisible">context.get('meb_contact_role') == 'carpenter'</attribute></xpath>
+      <xpath expr="//page[@name='meb_carpenter_jobs']" position="attributes"><attribute name="invisible">context.get('meb_contact_role') == 'customer'</attribute></xpath>
+    </field>
+  </record>
+  <record id="action_customers_meb_list" model="ir.actions.act_window.view"><field name="sequence">1</field><field name="view_mode">list</field><field name="view_id" ref="view_partner_meb_list"/><field name="act_window_id" ref="action_customers"/></record>
+  <record id="action_customers_meb_form" model="ir.actions.act_window.view"><field name="sequence">2</field><field name="view_mode">form</field><field name="view_id" ref="view_partner_meb_form"/><field name="act_window_id" ref="action_customers"/></record>
+  <record id="action_carpenters_meb_list" model="ir.actions.act_window.view"><field name="sequence">1</field><field name="view_mode">list</field><field name="view_id" ref="view_partner_meb_list"/><field name="act_window_id" ref="action_carpenters"/></record>
+  <record id="action_carpenters_meb_form" model="ir.actions.act_window.view"><field name="sequence">2</field><field name="view_mode">form</field><field name="view_id" ref="view_partner_meb_form"/><field name="act_window_id" ref="action_carpenters"/></record>
+</odoo>

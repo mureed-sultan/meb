@@ -1,0 +1,24 @@
+<odoo>
+  <menuitem id="menu_meb" name="MEB" sequence="15" groups="meb.group_meb_operator,meb.group_meb_manager" web_icon="meb,static/description/icon.png"/>
+  <menuitem id="menu_booking_root" name="Bookings" parent="menu_meb" sequence="10"/>
+  <menuitem id="menu_meb_dashboard" name="Dashboard" parent="menu_booking_root" action="action_meb_dashboard" sequence="0" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_meb_new_booking" name="New Booking" parent="menu_booking_root" action="action_meb_new_booking" sequence="1" groups="meb.group_meb_operator,meb.group_meb_manager"/>
+  <menuitem id="menu_portal" name="New from Portal" parent="menu_booking_root" action="action_portal_bookings" sequence="2" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_bookings" parent="menu_booking_root" action="action_bookings" sequence="10" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_booking_inventory" name="Customer Sheet Inventory" parent="menu_booking_root" action="action_booking_inventory" sequence="15" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_projects" parent="menu_booking_root" action="action_projects" sequence="5" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_invoice" parent="menu_booking_root" action="action_to_invoice" sequence="20" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_customers" parent="menu_booking_root" action="action_customers" sequence="30" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_carpenters" parent="menu_booking_root" action="action_carpenters" sequence="40" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_reporting" name="Reporting" parent="menu_meb" sequence="20" groups="meb.group_meb_manager"/>
+  <menuitem id="menu_customer_ledger" parent="menu_reporting" action="action_customer_ledger" groups="account.group_account_invoice,account.group_account_readonly"/>
+  <menuitem id="menu_analysis" parent="menu_reporting" action="action_analysis"/>
+  <menuitem id="menu_sheet_analysis" parent="menu_reporting" action="action_sheet_analysis"/>
+  <menuitem id="menu_configuration" name="Configuration" parent="menu_meb" groups="meb.group_meb_manager" sequence="30"/>
+  <menuitem id="menu_settings" parent="menu_configuration" action="action_settings"/>
+  <menuitem id="menu_cutting_types" parent="menu_configuration" action="action_cutting_types"/>
+  <menuitem id="menu_sheets" parent="menu_configuration" action="action_sheets"/>
+  <menuitem id="menu_edging" parent="menu_configuration" action="action_edging"/>
+  <menuitem id="menu_charges" parent="menu_configuration" action="action_charges"/>
+<record id="menu_charges" model="ir.ui.menu"><field name="active" eval="False"/></record>
+<record id="menu_projects" model="ir.ui.menu"><field name="active" eval="False"/></record></odoo>

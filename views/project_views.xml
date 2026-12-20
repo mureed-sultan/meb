@@ -1,0 +1,100 @@
+<odoo>
+  <record id="view_project_list" model="ir.ui.view">
+    <field name="name">meb.project.list</field><field name="model">meb.project</field>
+    <field name="arch" type="xml"><list string="Projects &amp; Jobs" decoration-success="state == 'closed'">
+      <field name="name" string="Project No."/><field name="title"/><field name="partner_id"/><field name="carpenter_id"/>
+      <field name="billing_partner_id"/><field name="start_date"/><field name="booking_count"/>
+      <field name="amount_total"/><field name="amount_received"/><field name="amount_balance"/>
+      <field name="currency_id" column_invisible="True"/><field name="state" widget="badge"/>
+      <field name="company_id" groups="base.group_multi_company"/>
+    </list></field>
+  </record>
+  <record id="view_project_picker_list" model="ir.ui.view">
+    <field name="name">meb.project.picker.list</field><field name="model">meb.project</field>
+    <field name="arch" type="xml"><list string="Existing Projects" create="0" delete="0">
+      <field name="name" string="Project No."/><field name="title" string="Project"/><field name="carpenter_id"/><field name="partner_id"/>
+      <field name="start_date"/><field name="state" widget="badge"/><field name="amount_total" string="Charges"/>
+      <field name="amount_received" string="Paid / Settled"/><field name="amount_balance" string="Due"/><field name="currency_id" column_invisible="True"/>
+    </list></field>
+  </record>
+  <record id="view_project_kanban" model="ir.ui.view">
+    <field name="name">meb.project.kanban</field><field name="model">meb.project</field>
+    <field name="arch" type="xml"><kanban quick_create="false">
+      <field name="currency_id"/>
+      <templates><t t-name="card">
+        <strong><field name="title"/></strong><div class="text-muted small"><field name="name"/></div>
+        <div><field name="carpenter_id"/> · <field name="partner_id"/></div>
+        <div class="mt-2">Charges: <field name="amount_total"/></div>
+        <div>Paid / Settled: <field name="amount_received"/></div>
+        <div class="fw-bold">Due: <field name="amount_balance"/></div>
+        <field name="state" widget="badge"/>
+      </t></templates>
+    </kanban></field>
+  </record>
+  <record id="view_project_create_form" model="ir.ui.view">
+    <field name="name">meb.project.create.form</field><field name="model">meb.project</field><field name="priority">50</field>
+    <field name="arch" type="xml"><form string="Create Project"><group>
+      <field name="title" string="Project Name" default_focus="1" placeholder="e.g. Kitchen cabinets or bedroom wardrobe"/>
+      <field name="carpenter_id" readonly="True"/><field name="partner_id" readonly="True"/>
+      <field name="bill_to"/><field name="company_id" invisible="True"/>
+    </group></form></field>
+  </record>
+  <record id="view_project_form" model="ir.ui.view">
+    <field name="name">meb.project.form</field><field name="model">meb.project</field>
+    <field name="arch" type="xml"><form string="Project" class="o_meb_project">
+      <header>
+        <button name="action_add_booking" type="object" string="Add Job" class="oe_highlight" data-hotkey="n" invisible="is_closed"/>
+        <button name="action_receive_payment" type="object" string="Receive Payment" data-hotkey="p" invisible="amount_balance &lt;= 0" groups="account.group_account_invoice"/>
+        <button name="action_complete_work" type="object" string="Complete All Work" data-hotkey="w" invisible="state not in ['open','progress'] or is_closed"/>
+        <button name="action_close" type="object" string="Close Project" data-hotkey="q" invisible="state != 'work_done' or is_closed"/>
+        <button name="action_reopen" type="object" string="Reopen Project" invisible="not is_closed"/>
+        <field name="state" widget="statusbar" statusbar_visible="open,progress,work_done,closed"/>
+      </header>
+      <sheet>
+        <field name="is_closed" invisible="True"/><field name="currency_id" invisible="True"/>
+        <div class="oe_title"><label for="title" string="Project Name"/><h1><field name="title" placeholder="e.g. Ahmed's Almari"/></h1><h3><field name="name"/></h3></div>
+        <div class="row g-3 mb-3 meb_project_totals">
+          <div class="col-12 col-md-4"><div class="bg-light border rounded p-3"><label for="amount_total" string="Total Charges" class="d-block text-muted"/><field name="amount_total" nolabel="1" class="fs-3 fw-bold"/></div></div>
+          <div class="col-12 col-md-4"><div class="bg-light border rounded p-3"><label for="amount_received" string="Total Paid / Settled" class="d-block text-muted"/><field name="amount_received" nolabel="1" class="fs-3 fw-bold"/></div></div>
+          <div class="col-12 col-md-4"><div class="bg-light border rounded p-3"><label for="amount_balance" string="Total Due" class="d-block text-muted"/><field name="amount_balance" nolabel="1" class="fs-3 fw-bold"/></div></div>
+        </div>
+        <div class="alert alert-warning" role="status" invisible="state != 'work_done' or amount_balance &lt;= 0">Work completed — payment due. Receive the remaining balance before closing this project.</div>
+        <group>
+          <group>
+            <field name="carpenter_id" readonly="booking_count &gt; 0" context="{'default_category_id': [(4, %(meb.partner_tag_carpenter)d)], 'default_company_id': company_id}"/>
+            <field name="partner_id" readonly="booking_count &gt; 0" context="{'default_category_id': [(4, %(meb.partner_tag_customer)d)], 'default_company_id': company_id}"/>
+            <field name="bill_to" readonly="booking_count &gt; 0"/><field name="billing_partner_id"/>
+          </group>
+          <group>
+            <field name="start_date"/><field name="company_id" groups="base.group_multi_company" readonly="booking_count &gt; 0"/>
+            <field name="booking_count" string="Jobs / Visits"/>
+          </group>
+        </group>
+        <p class="text-muted">Each job has its own cutting list, size unit and charges. Project totals include confirmed jobs; draft and cancelled jobs are excluded. Receive payments here for the combined balance.</p>
+        <notebook>
+          <page string="Jobs / Visits" name="project_bookings">
+            <field name="booking_ids" readonly="1"><list create="0" delete="0" decoration-muted="state == 'cancel'">
+              <field name="name" string="Job No."/><button name="action_view_booking" type="object" string="Open Job" icon="fa-external-link"/>
+              <field name="order_date"/><field name="job_detail" string="Job / Work"/><field name="size_unit"/><field name="cutting_list_type_id" optional="hide"/><field name="sheet_qty_total" string="Sheets"/><field name="total_panels" string="Panels"/>
+              <field name="amount_due" string="Charges"/><field name="amount_received" string="Paid / Settled"/><field name="amount_balance" string="Due"/><field name="work_done"/>
+              <field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/>
+            </list></field>
+          </page>
+          <page string="Payment History" name="project_payments" groups="account.group_account_invoice,account.group_account_readonly">
+            <field name="payment_ids" readonly="1"><list create="0" delete="0">
+              <field name="date"/><field name="name"/><field name="meb_booking_id"/><field name="meb_paid_by_id"/>
+              <field name="journal_id" string="Cash / Bank"/><field name="amount"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="True"/>
+            </list></field>
+          </page>
+          <page string="Notes"><field name="notes" placeholder="Project details and workshop notes"/></page>
+        </notebook>
+      </sheet>
+      <chatter/>
+    </form></field>
+  </record>
+  <record id="view_project_search" model="ir.ui.view"><field name="name">meb.project.search</field><field name="model">meb.project</field><field name="arch" type="xml"><search>
+    <field name="title"/><field name="name"/><field name="partner_id"/><field name="carpenter_id"/>
+    <group><filter name="by_customer" string="Customer" context="{'group_by':'partner_id'}"/><filter name="by_carpenter" string="Carpenter" context="{'group_by':'carpenter_id'}"/></group>
+  </search></field></record>
+  <record id="action_projects" model="ir.actions.act_window"><field name="name">Projects &amp; Jobs</field><field name="res_model">meb.project</field><field name="view_mode">list,form</field><field name="search_view_id" ref="view_project_search"/><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+</odoo>

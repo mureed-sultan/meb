@@ -1,0 +1,43 @@
+<templates xml:space="preserve">
+  <t t-name="meb.BookingActions">
+    <Dropdown t-if="this.actions.length">
+      <button type="button" class="btn btn-secondary meb_more_actions">More <i class="fa fa-caret-down" aria-hidden="true"/></button>
+      <t t-set-slot="content">
+        <ViewButton t-foreach="this.actions" t-as="action" t-key="action.name" record="this.props.record" string="action.label"
+                    clickParams="{name: action.name, type: 'object'}" attrs="{role: 'menuitem'}"
+                    className="'dropdown-item o-navigable' + (action.name === 'action_cancel' ? ' text-danger' : '')"/>
+      </t>
+    </Dropdown>
+  </t>
+  <t t-name="meb.BookingJobs">
+    <div class="meb_jobs_widget">
+      <div class="meb_jobs_toolbar">
+        <div><h3>Jobs in this booking</h3><p>Each job uses the same booking controls. Save Job or switch jobs to save your changes.</p></div>
+        <div class="meb_jobs_actions">
+          <button type="button" class="btn btn-outline-primary" t-if="this.state.jobs.some(job => !['draft', 'cancel'].includes(job.state))" t-on-click="this.printAll" t-att-disabled="this.state.busy || this.state.loading">Print All Jobs Receipt</button>
+          <button type="button" class="btn btn-primary" t-on-click="this.addJob" t-att-disabled="this.state.busy || this.state.loading || this.state.locked || this.props.readonly">+ Add Job to Booking</button>
+        </div>
+      </div>
+      <div t-if="this.state.loading" class="text-muted p-3">Loading jobs…</div>
+      <div t-elif="!this.state.jobs.length" class="alert alert-info">Save this booking to manage jobs here.</div>
+      <div t-else="" class="meb_job_accordions">
+        <section t-foreach="this.state.jobs" t-as="job" t-key="job.id" class="meb_job_card" t-att-class="{is_locked: this.state.locked || ['invoiced', 'done', 'cancel'].includes(job.state)}" t-att-data-job-id="job.id">
+          <div class="meb_job_heading">
+            <button type="button" class="meb_job_toggle" t-att-data-job-id="job.id" t-att-disabled="this.state.busy" t-att-aria-expanded="this.state.expandedId === job.id ? 'true' : 'false'" t-att-aria-controls="'meb_job_body_' + job.id" t-on-click="this.toggleJob">
+              <span t-out="this.state.expandedId === job.id ? '⌄' : '›'"/><strong>Job <t t-out="job.job_number"/> · <t t-out="job.job_detail || 'Work details'"/></strong>
+              <span class="meb_job_badge" t-out="this.statusLabel(job.state)"/><span class="meb_job_count"><t t-out="job.total_panels"/> panels</span>
+            </button>
+            <div class="meb_job_prints">
+              <button t-if="this.state.expandedId === job.id &amp;&amp; !this.props.readonly" type="button" class="btn btn-sm btn-primary meb_job_save" t-att-disabled="this.state.busy" t-on-click="this.saveJob">Save Job</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" t-if="job.total_panels &amp;&amp; job.state !== 'cancel'" t-att-data-job-id="job.id" data-method="action_print_job_cutlist" t-att-disabled="this.state.busy" t-on-click="this.printJob">Print job cutting list</button>
+              <button type="button" class="btn btn-sm btn-outline-primary" t-if="!['draft', 'cancel'].includes(job.state)" t-att-data-job-id="job.id" data-method="action_print_job_receipt" t-att-disabled="this.state.busy" t-on-click="this.printJob">Print job receipt</button>
+            </div>
+          </div>
+          <div t-if="this.state.expandedId === job.id" class="meb_job_body" t-att-id="'meb_job_body_' + job.id" t-att-inert="this.state.busy">
+            <View t-key="job.id" t-props="this.jobViewProps"/>
+          </div>
+        </section>
+      </div>
+    </div>
+  </t>
+</templates>

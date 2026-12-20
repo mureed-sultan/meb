@@ -1,0 +1,255 @@
+<odoo>
+  <record id="view_booking_project_picker_list" model="ir.ui.view">
+    <field name="name">meb.booking.project.picker.list</field><field name="model">meb.customer.booking.form</field><field name="priority">90</field>
+    <field name="arch" type="xml"><list string="Earlier Bookings" create="0" delete="0">
+      <field name="name" string="Booking"/><field name="order_date"/><field name="job_detail"/>
+      <field name="carpenter_id"/><field name="partner_id" string="Customer"/>
+      <field name="order_job_count"/><field name="order_total" string="Total"/><field name="order_received" string="Paid / Settled"/>
+      <field name="order_balance" string="Due"/><field name="order_state" widget="badge"/><field name="currency_id" column_invisible="True"/>
+    </list></field>
+  </record>
+  <record id="view_booking_project_picker_kanban" model="ir.ui.view">
+    <field name="name">meb.booking.project.picker.kanban</field><field name="model">meb.customer.booking.form</field>
+    <field name="priority">90</field><field name="arch" type="xml"><kanban quick_create="false"><field name="currency_id"/>
+      <templates><t t-name="card"><strong><field name="name"/></strong><div><field name="job_detail"/></div>
+        <div><field name="carpenter_id"/> · <field name="partner_id"/></div><div><field name="order_date"/></div>
+        <div>Jobs: <field name="order_job_count"/></div><div>Total: <field name="order_total"/></div><div>Paid / Settled: <field name="order_received"/></div>
+        <div class="fw-bold">Due: <field name="order_balance"/></div><field name="order_state" widget="badge"/>
+      </t></templates>
+    </kanban></field>
+  </record>
+  <record id="view_booking_list" model="ir.ui.view"><field name="name">meb.booking.list</field><field name="model">meb.customer.booking.form</field><field name="arch" type="xml"><list decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
+    <field name="name"/><field name="order_date"/><field name="partner_id"/><field name="carpenter_id"/><field name="billing_partner_id" optional="hide"/><field name="customer_phone"/><field name="order_job_count"/>
+    <field name="order_panels" sum="Pieces"/><field name="order_edging_ft" sum="Edging ft"/><field name="order_total" sum="Total Billed"/><field name="order_received" sum="Paid"/><field name="order_balance" sum="Due"/><field name="order_payment_status" widget="badge"/>
+    <field name="currency_id" column_invisible="True"/><field name="state" column_invisible="True"/><field name="order_state" widget="badge"/><field name="source"/><field name="company_id" groups="base.group_multi_company"/>
+  </list></field></record>
+  <record id="view_booking_form" model="ir.ui.view"><field name="name">meb.booking.form</field><field name="model">meb.customer.booking.form</field><field name="arch" type="xml"><form string="MEB Booking" class="o_meb_booking" js_class="meb_booking_form">
+    <header groups="meb.group_meb_manager">
+      <button name="action_confirm" data-hotkey="q" string="Verify &amp; Confirm" type="object" class="oe_highlight" invisible="source != 'carpenter_portal' or state != 'draft' or (id and project_id and not is_job and not context.get('meb_job_form'))"/>
+      <button name="action_confirm" data-hotkey="q" string="Confirm" type="object" class="oe_highlight" invisible="source == 'carpenter_portal' or state != 'draft' or (id and project_id and not is_job and not context.get('meb_job_form'))"/>
+      <button name="action_register_advance" string="Receive Payment" data-hotkey="p" type="object" class="oe_highlight" invisible="project_closed or (order_balance &lt;= 0 if (id and project_id and not is_job and not context.get('meb_job_form')) else state not in ['confirmed','ordered','invoiced'] or amount_balance &lt;= 0)" groups="account.group_account_invoice"/>
+      <button name="action_update_sale_order" data-hotkey="shift+u" string="Update Sales Order" type="object" invisible="state != 'ordered' or not sale_order_outdated or (id and project_id and not is_job and not context.get('meb_job_form'))"/>
+      <button name="action_create_invoice" data-hotkey="i" string="Create Invoice" type="object" invisible="state not in ['confirmed','ordered'] or invoice_count or sale_order_outdated or (id and project_id and not is_job and not context.get('meb_job_form'))" groups="account.group_account_invoice"/>
+      <button name="action_view_invoices" string="Invoices" type="object" invisible="not context.get('meb_inline_job') or not invoice_count" groups="account.group_account_invoice,account.group_account_readonly"/>
+      <button name="action_complete_work" string="Complete Work" type="object" data-hotkey="w" invisible="work_done or state not in ['confirmed','ordered','invoiced'] or (id and project_id and not is_job and not context.get('meb_job_form'))"/>
+      <button name="action_complete_order" type="object" string="Complete All Jobs" invisible="not (id and project_id and not is_job and not context.get('meb_job_form')) or order_state != 'progress' or project_closed"/>
+      <button name="action_done" string="Close Paid Job" type="object" invisible="state != 'invoiced' or not invoice_posted or not work_done or amount_balance != 0 or (id and project_id and not is_job and not context.get('meb_job_form'))"/>
+      <button name="action_close_order" type="object" string="Close Booking" invisible="not (id and project_id and not is_job and not context.get('meb_job_form')) or order_state != 'work_done' or order_balance != 0 or project_closed"/>
+      <button name="action_reopen_order" type="object" string="Reopen Booking" invisible="not (id and project_id and not is_job and not context.get('meb_job_form')) or not project_closed"/>
+      <button name="action_print_cutlist" data-hotkey="k" string="Print Cutting Layout" type="object" invisible="not id or state == 'cancel' or (not order_panels if (id and project_id and not is_job and not context.get('meb_job_form')) else not total_panels)"/>
+      <button name="action_print_booking" data-hotkey="r" string="Print All Jobs Receipt" type="object" invisible="not id or not project_id or context.get('meb_inline_job') or is_job or (order_state in ['open','cancel'] if (id and project_id and not is_job and not context.get('meb_job_form')) else state in ['draft','cancel'])" help="Print one receipt with separate job sections and combined totals."/>
+      <button name="action_print_job_receipt" string="Print Job Receipt" type="object" invisible="not id or state in ['draft','cancel'] or (id and project_id and not is_job and not context.get('meb_job_form'))" help="Print only this job, with its own charges, payments and balance."/>
+      <widget name="meb_booking_actions"/>
+      <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,ordered,invoiced,done" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+      <field name="order_state" widget="statusbar" statusbar_visible="open,progress,work_done,closed" invisible="not (id and project_id and not is_job and not context.get('meb_job_form'))"/>
+    
+    </header>
+    <sheet>
+      <div class="oe_button_box" name="button_box" groups="meb.group_meb_manager" invisible="context.get('meb_inline_job')">
+        <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="(not sale_order_id) or (id and project_id and not is_job and not context.get('meb_job_form'))"><field name="sale_order_id" string="Sales Order" widget="statinfo"/></button>
+        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_count or (id and project_id and not is_job and not context.get('meb_job_form'))"><field name="invoice_count" string="Invoices" widget="statinfo"/></button>
+        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money" invisible="not payment_count or (id and project_id and not is_job and not context.get('meb_job_form'))"><field name="payment_count" string="Payments" widget="statinfo"/></button>
+        <button name="action_view_attachments" type="object" class="oe_stat_button" icon="fa-paperclip" invisible="not attachment_count or (id and project_id and not is_job and not context.get('meb_job_form'))"><field name="attachment_count" string="Attachments" widget="statinfo"/></button>
+      <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not order_invoice_count or not (id and project_id and not is_job and not context.get('meb_job_form'))"><field name="order_invoice_count" string="Invoices" widget="statinfo"/></button><button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money" invisible="not order_payment_count or not (id and project_id and not is_job and not context.get('meb_job_form'))"><field name="order_payment_count" string="Payments" widget="statinfo"/></button></div>
+      <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+      <field name="sale_order_outdated" invisible="True"/><field name="invoice_posted" invisible="True"/><field name="order_panels" invisible="True"/>
+      <div class="alert alert-warning" invisible="not sale_order_outdated" role="alert">Sales Order is out of date — Update SO before invoicing.</div>
+      <div class="alert alert-warning" role="alert" invisible="not cancel_reason"><strong>Cancellation reason: </strong><field name="cancel_reason" nolabel="1"/></div>
+      <div class="oe_title" invisible="context.get('meb_inline_job')">
+        <label for="order_name" string="Booking No."/>
+        <h1><field name="order_name" nolabel="1"/></h1>
+        <div invisible="not is_job and not context.get('meb_job_form')">Job <field name="job_number" class="oe_inline" nolabel="1"/></div>
+      </div>
+      <field name="legacy_sheet_billing" invisible="True"/><field name="company_id" invisible="True"/><field name="user_id" invisible="True"/><field name="source" invisible="True"/>
+      <field name="name" invisible="True"/><field name="project_id" invisible="True"/><field name="is_job" invisible="True"/>
+      <field name="state" invisible="True"/><field name="order_state" invisible="True"/>
+      <field name="currency_id" invisible="True"/><field name="project_closed" invisible="True"/>
+      <div class="alert alert-info" role="alert" invisible="not project_closed">This project is closed. Reopen the project before changing the booking.</div>
+      <div class="meb_booking_header">
+      <group col="3" class="meb_booking_details">
+        <group string="Client &amp; Contact" class="meb_booking_card meb_booking_contact" invisible="context.get('meb_inline_job')">
+          <field name="carpenter_id" groups="meb.group_meb_user" default_focus="1" context="{'default_category_id': [(4, %(meb.partner_tag_carpenter)d)], 'default_company_id': company_id, 'form_view_ref': 'meb.view_partner_meb_form', 'meb_contact_role': 'carpenter'}" required="bill_to == 'carpenter'" readonly="project_id or state in ['invoiced','done','cancel']"/>
+          <field name="carpenter_id" groups="meb.group_meb_operator" options="{'no_open': True, 'no_create_edit': True}" default_focus="1" context="{'default_category_id': [(4, %(meb.partner_tag_carpenter)d)], 'default_company_id': company_id, 'form_view_ref': 'meb.view_partner_meb_form', 'meb_contact_role': 'carpenter'}" required="bill_to == 'carpenter'" readonly="project_id or state in ['invoiced','done','cancel']"/>
+          <field name="partner_id" groups="meb.group_meb_user" string="Customer / Project" context="{'default_category_id': [(4, %(meb.partner_tag_customer)d)], 'default_company_id': company_id, 'form_view_ref': 'meb.view_partner_meb_form', 'meb_contact_role': 'customer'}" readonly="project_id or state in ['invoiced','done','cancel']"/>
+          <field name="partner_id" groups="meb.group_meb_operator" string="Customer / Project" options="{'no_open': True, 'no_create_edit': True}" context="{'default_category_id': [(4, %(meb.partner_tag_customer)d)], 'default_company_id': company_id, 'form_view_ref': 'meb.view_partner_meb_form', 'meb_contact_role': 'customer'}" readonly="project_id or state in ['invoiced','done','cancel']"/>
+          <widget name="meb_project_picker" colspan="2" invisible="id or project_id" groups="meb.group_meb_manager"/>
+          <field name="customer_name" invisible="True" force_save="1"/>
+          <field name="customer_phone" string="Cell No." readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="customer_address" string="Address" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="partner_ref" string="Customer Code"/>
+        </group>
+        <group string="Order &amp; Job" class="meb_booking_card meb_booking_order">
+          <field name="order_date" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="job_detail" readonly="project_closed or state in ['invoiced','done','cancel']" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+          <field name="cutting_list_type_id" string="Cutting List For" readonly="project_closed or state in ['invoiced','done','cancel']" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+        </group>
+        <group string="Specifications &amp; Status" class="meb_booking_card meb_booking_specs">
+          <field name="size_unit" string="Size Unit" help="Unit supplied by the carpenter. Entered numbers stay the same when you change it; workshop dimensions are always converted to millimetres." widget="radio" options="{'horizontal': True}" readonly="project_closed or state in ['invoiced','done','cancel']" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+          <field name="edging_product_id" string="Edging Type" options="{'no_quick_create': True}" context="{'form_view_ref': 'meb.view_edging_type_form', 'default_meb_product_kind': 'edging', 'default_type': 'service', 'default_invoice_policy': 'order', 'default_uom_id': %(uom.product_uom_foot)d}" readonly="project_closed or state in ['invoiced','done','cancel']" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+          <field name="payment_status" widget="badge" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+          <field name="bill_to" readonly="project_id or state in ['invoiced','done','cancel']"/>
+          <field name="billing_partner_id"/>
+          <field name="work_done" invisible="id and project_id and not is_job and not context.get('meb_job_form')"/>
+        </group>
+      </group>
+      <aside class="meb_booking_services" aria-label="Cutting and edging services" invisible="id and project_id and not is_job and not context.get('meb_job_form')">
+        <separator string="Cutting &amp; Edging Services"/>
+        <group>
+          <field name="edging_qty" string="Net Edging (ft)" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="edging_rate" string="Rate / ft" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="edging_amount" string="Edging Total"/>
+          <field name="sheet_service_qty" invisible="legacy_sheet_billing" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <button name="action_use_sketch_sheet_count" type="object" string="Use Sketch Count" class="btn-link" colspan="2" icon="fa-refresh" invisible="not id or legacy_sheet_billing or project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="sheet_service_rate" invisible="legacy_sheet_billing" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+          <field name="sheet_qty_total" string="Original Sheet Quantity" invisible="not legacy_sheet_billing"/>
+          <field name="sheet_amount" string="Sheet Charges"/>
+        </group>
+      </aside>
+      </div>
+      <button name="action_open_order" type="object" string="Back to Booking" class="btn-link" invisible="context.get('meb_inline_job') or not id or (not is_job and not context.get('meb_job_form'))"/>
+      <group string="Match Customer" invisible="partner_id or state != 'draft' or not suggested_partner_ids">
+        <field name="suggested_partner_ids" invisible="True"/><field name="suggested_partner_id"/>
+        <button name="action_use_suggested_partner" type="object" string="Use Suggested Customer" invisible="not suggested_partner_ids"/>
+      </group>
+      <details class="mb-2"><summary>Keyboard shortcuts</summary>
+        <p class="text-muted small">Keyboard: Tab / Shift+Tab to move, Space to toggle edges, Enter to select. Hold Alt to see action shortcuts: Q confirm, I invoice, P receive payment, W complete work, K cutting list, R receipt.</p>
+      </details>
+      <div class="meb_booking_workspace">
+        <div class="meb_booking_main">
+      <notebook>
+        <page string="Cutting List" name="cutting_list" invisible="id and project_id and not is_job and not context.get('meb_job_form')">
+          <field name="next_sheet_product_id" invisible="True"/>
+          <field name="line_ids" widget="meb_cutting_lines" class="meb_cutting_lines" context="{'default_sheet_product_id': next_sheet_product_id, 'default_company_id': company_id}" readonly="project_closed or state in ['invoiced','done','cancel']">
+            <list editable="bottom" decoration-warning="oversized">
+              <field name="sequence" widget="handle"/><field name="serial_no" string="#" readonly="True" width="24px"/>
+              <field name="length" column_invisible="True" readonly="True" force_save="1"/><field name="width" column_invisible="True" readonly="True" force_save="1"/>
+              <field name="length_in" string="Length in" width="[60,100]" column_invisible="parent.size_unit != 'inch'"/><field name="width_in" string="Width in" width="[60,100]" column_invisible="parent.size_unit != 'inch'"/>
+              <field name="length_cm" string="Length cm" width="[60,100]" column_invisible="parent.size_unit != 'cm'"/><field name="width_cm" string="Width cm" width="[60,100]" column_invisible="parent.size_unit != 'cm'"/>
+              <field name="length_mm" string="Length mm" width="[68,110]" readonly="parent.size_unit != 'mm'" force_save="1"/><field name="width_mm" string="Width mm" width="[68,110]" readonly="parent.size_unit != 'mm'" force_save="1"/>
+              <field name="edge_l1" width="26px"/><field name="edge_l2" width="26px"/><field name="edge_w1" width="26px"/><field name="edge_w2" width="26px"/>
+              <field name="qty" sum="Panels" width="[40,60]"/><field name="edging_in" sum="Edging in" width="[65,110]"/><field name="edging_ft" sum="Edging ft" width="[65,100]"/>
+              <field name="sheet_product_id" width="[100]"/><field name="oversized" optional="hide"/><field name="company_id" column_invisible="True"/>
+            </list>
+          </field>
+          <div class="meb_cutting_totals">
+            <span><label for="total_panels" string="Panels"/><field name="total_panels" nolabel="1"/></span>
+            <span><label for="total_edging_in" string="Edging (in)"/><field name="total_edging_in" nolabel="1"/></span>
+            <span><label for="total_edging_ft" string="Edging (ft)"/><field name="total_edging_ft" nolabel="1"/></span>
+            <span><label for="total_edging_m" string="Edging (m)"/><field name="total_edging_m" nolabel="1"/></span>
+          </div>
+        </page>
+        <page string="Jobs" name="booking_jobs" groups="meb.group_meb_manager" invisible="not id or is_job or context.get('meb_job_form')">
+          <widget name="meb_booking_jobs"/>
+          <group string="All Jobs — Booking Balance" class="meb_order_totals"><field name="order_job_count"/>
+            <field name="order_total"/><field name="order_received"/><field name="order_balance"/>
+            <field name="order_payment_status" widget="badge"/>
+          </group>
+          <p class="text-muted small">The booking balance includes confirmed jobs. Draft jobs remain separate until confirmed.</p>
+        </page>
+        <page string="Customer Sheet Inventory" name="customer_sheet_inventory" groups="meb.group_meb_manager" invisible="state in ['draft','cancel']">
+          <p class="text-muted">Confirming the booking receives the planned customer sheets into inventory. Adjust Accepted Sheets if needed; completing the work clears the on-hand quantity and keeps this record for history.</p>
+          <field name="inventory_ids" readonly="work_done or state in ['draft','cancel','done']">
+            <list create="0" delete="0" decoration-muted="on_hand_qty == 0">
+              <field name="sheet_product_id"/>
+              <field name="planned_qty"/>
+              <field name="received_qty" string="Accepted Sheets"/>
+              <field name="consumed_qty"/>
+              <field name="on_hand_qty" string="In Inventory"/>
+              <field name="company_id" column_invisible="True"/>
+            </list>
+          </field>
+        </page>
+        <page string="Sheet Sketches" name="sheet_sketches" invisible="id and project_id and not is_job and not context.get('meb_job_form')">
+          <group><field name="total_panels" string="Total Pieces"/></group>
+          <group string="Live Cutting Layout"><field name="cutting_kerf_mm" readonly="project_closed or state in ['invoiced','done','cancel']"/></group>
+          <field name="cutting_plan" widget="meb_cutting_plan" nolabel="1"/>
+        </page>
+        <page string="Pricing" name="pricing" invisible="id and project_id and not is_job and not context.get('meb_job_form')">
+          <group>
+            <group><field name="pricelist_id" readonly="project_closed or state in ['invoiced','done','cancel']"/><field name="sheet_waste_pct" readonly="project_closed or state in ['invoiced','done','cancel']"/></group>
+            <group><field name="edging_allowance_mm" readonly="project_closed or state in ['invoiced','done','cancel']"/><field name="edging_round_ft" readonly="project_closed or state in ['invoiced','done','cancel']"/></group>
+          </group>
+          <group string="Original Sheet Charges (Existing Booking)" invisible="not legacy_sheet_billing">
+          <separator string="Original Sheet Charges"/>
+          <field name="sheet_summary_ids" readonly="True"><list editable="bottom" create="0" delete="0" decoration-warning="missing_dimensions">
+            <field name="sheet_product_id" readonly="True" force_save="1"/><field name="panel_area_sqft"/><field name="layout_qty"/><field name="suggested_qty"/><field name="qty" readonly="not qty_overridden"/>
+            <field name="qty_overridden" string="Override Quantity"/><field name="rate" string="Price / Sheet"/><field name="customer_supplied"/><field name="amount" sum="Sheet Total"/>
+            <field name="missing_dimensions" optional="hide"/><field name="currency_id" column_invisible="True"/><field name="company_id" column_invisible="True"/>
+          </list></field>
+          </group>
+          <p class="text-muted">Booking amounts exclude taxes. Standard Odoo sales orders and invoices apply product taxes.</p>
+          <separator string="Transaction History" groups="account.group_account_invoice,account.group_account_readonly"/>
+          <field name="payment_ids" readonly="1" groups="account.group_account_invoice,account.group_account_readonly"><list create="0" edit="0" delete="0">
+            <field name="date" string="Date"/><field name="meb_paid_by_id" string="Paid By"/><field name="amount" sum="Total Paid"/>
+            <field name="currency_id" column_invisible="True"/><field name="journal_id" string="Journal"/>
+            <field name="payment_method_line_id" string="Method"/><field name="payment_reference" string="Reference"/><field name="state" widget="badge"/>
+          </list></field>
+        </page>
+        <page string="Images / PDF" invisible="id and project_id and not is_job and not context.get('meb_job_form')"><field name="attachment_ids" widget="meb_booking_files" options="{'accepted_file_extensions': '.jpg,.jpeg,.png,.webp,.pdf'}"/></page>
+      </notebook>
+          <div class="mt-3"><label for="note" string="Note"/><field name="note" nolabel="1" placeholder="Customer and workshop remarks"/></div>
+        </div>
+        <aside class="meb_booking_totals" aria-label="Booking pricing and balance" invisible="id and project_id and not is_job and not context.get('meb_job_form')">
+          <div>
+          <separator string="Extra Charges"/>
+          <field name="charge_line_ids" class="meb_extra_charges" readonly="project_closed or state in ['invoiced','done','cancel']"><list editable="bottom">
+            <field name="name" string="Description" width="[130,220]" placeholder="e.g. Sheet from market or lamination"/>
+            <field name="qty" string="Qty" width="[45,65]"/><field name="rate" string="Unit Price" width="[65,90]"/><field name="amount" string="Total" width="[75,100]" sum="Extra Charges"/>
+            <field name="product_id" column_invisible="True" readonly="True" force_save="1"/>
+            <field name="currency_id" column_invisible="True"/><field name="company_id" column_invisible="True"/>
+          </list></field>
+          </div><div>
+          <separator string="Booking Balance"/>
+          <group>
+            <field name="charges_amount" string="Extra Charges Total"/>
+            <field name="amount_total" string="Total (Excl. Tax)"/>
+            <field name="discount_amount" string="Discount" readonly="project_closed or state in ['invoiced','done','cancel']"/>
+            <field name="amount_net" string="Net (Excl. Tax)"/>
+            <field name="amount_due" string="Job Total"/>
+            <field name="advance_amount" string="Booking Payments"/>
+            <field name="amount_balance" string="Balance Due"/>
+          </group>
+          <p class="text-muted small mb-0">Job total and balance include taxes after the invoice is posted.</p>
+          </div>
+        </aside>
+      </div>
+      <chatter invisible="context.get('meb_inline_job')"/>
+    </sheet>
+  </form></field></record>
+  <record id="view_booking_form_operator" model="ir.ui.view">
+    <field name="name">meb.booking.form.operator.retired</field>
+    <field name="model">meb.customer.booking.form</field>
+    <field name="inherit_id" ref="view_booking_form"/>
+    <field name="group_ids" eval="[(5, 0, 0)]"/>
+    <field name="active" eval="False"/>
+    <field name="arch" type="xml"><xpath expr="//form" position="attributes"><attribute name="class">o_meb_booking</attribute></xpath></field>
+  </record>
+  <record id="view_booking_search" model="ir.ui.view"><field name="name">meb.booking.search</field><field name="model">meb.customer.booking.form</field><field name="arch" type="xml"><search>
+    <field name="name"/><field name="customer_name"/><field name="customer_phone"/><field name="partner_id"/><field name="carpenter_id"/><field name="billing_partner_id"/>
+    <filter name="portal_new" string="New from Portal" domain="[('source','=','portal'),('state','=','draft')]"/>
+    <filter name="confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+    <filter name="to_invoice" string="To Invoice" domain="[('state','in',['confirmed','ordered'])]"/>
+    <filter name="work_pending" string="Work Pending" domain="[('work_done','=',False),('state','not in',['draft','cancel'])]"/><filter name="by_customer" string="Customer" context="{'group_by':'partner_id'}"/><filter name="by_carpenter" string="Carpenter" context="{'group_by':'carpenter_id'}"/>
+    <filter name="cancelled" string="Cancelled" domain="[('state','=','cancel')]"/>
+    <separator/><filter name="by_state" string="State" context="{'group_by':'state'}"/><filter name="by_type" string="Cutting List Type" context="{'group_by':'cutting_list_type_id'}"/>
+    <filter name="by_salesperson" string="Salesperson" context="{'group_by':'user_id'}"/><filter name="by_date" string="Order Month" context="{'group_by':'order_date:month'}"/>
+  </search></field></record>
+  <record id="view_booking_kanban" model="ir.ui.view"><field name="name">meb.booking.kanban</field><field name="model">meb.customer.booking.form</field><field name="arch" type="xml"><kanban default_group_by="state" quick_create="false">
+    <field name="name"/><field name="customer_name"/><field name="customer_phone"/><field name="total_edging_ft"/><field name="state"/>
+    <templates><t t-name="card"><strong><field name="name"/></strong><div><field name="customer_name"/></div><div><field name="customer_phone"/></div><div><field name="total_edging_ft"/> ft</div><field name="state" widget="badge"/></t></templates>
+  </kanban></field></record>
+  <record id="view_booking_pivot" model="ir.ui.view"><field name="name">meb.booking.pivot</field><field name="model">meb.customer.booking.form</field><field name="arch" type="xml"><pivot><field name="cutting_list_type_id" type="row"/><field name="order_date" interval="month" type="col"/><field name="total_panels" type="measure"/><field name="total_edging_ft" type="measure"/><field name="sheet_qty_total" type="measure"/><field name="amount_net" type="measure"/></pivot></field></record>
+  <record id="view_booking_graph" model="ir.ui.view"><field name="name">meb.booking.graph</field><field name="model">meb.customer.booking.form</field><field name="arch" type="xml"><graph><field name="order_date" interval="month"/><field name="amount_net" type="measure"/></graph></field></record>
+  <record id="view_line_pivot" model="ir.ui.view"><field name="name">meb.line.pivot</field><field name="model">meb.customer.booking.form.line</field><field name="arch" type="xml"><pivot><field name="sheet_product_id" type="row"/><field name="order_date" interval="month" type="col"/><field name="qty" type="measure"/><field name="edging_ft" type="measure"/><field name="area_sqft" type="measure"/></pivot></field></record>
+  <record id="view_line_graph" model="ir.ui.view"><field name="name">meb.line.graph</field><field name="model">meb.customer.booking.form.line</field><field name="arch" type="xml"><graph><field name="sheet_product_id"/><field name="edging_ft" type="measure"/></graph></field></record>
+  <record id="action_meb_new_booking" model="ir.actions.act_window">
+    <field name="name">New Booking</field><field name="res_model">meb.customer.booking.form</field>
+    <field name="view_mode">form</field><field name="view_id" ref="view_booking_form"/><field name="target">current</field>
+    <field name="group_ids" eval="[(4, ref('meb.group_meb_operator')), (4, ref('meb.group_meb_manager'))]"/>
+  </record>
+  <record id="action_bookings" model="ir.actions.act_window"><field name="name">All Booking Forms</field><field name="res_model">meb.customer.booking.form</field><field name="view_mode">list,form,kanban,pivot,graph</field><field name="domain">[('is_job','=',False)]</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_portal_bookings" model="ir.actions.act_window"><field name="name">New from Website</field><field name="res_model">meb.customer.booking.form</field><field name="view_mode">list,form,kanban</field><field name="context">{}</field><field name="domain">[('is_job','=',False),('source','in',['portal','carpenter_portal'])]</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_to_invoice" model="ir.actions.act_window"><field name="name">To Invoice</field><field name="res_model">meb.customer.booking.form</field><field name="view_mode">list,form</field><field name="context">{'search_default_to_invoice': 1}</field><field name="domain">[('is_job','=',False)]</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_analysis" model="ir.actions.act_window"><field name="name">Bookings Analysis</field><field name="res_model">meb.customer.booking.form</field><field name="view_mode">pivot,graph,list</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+  <record id="action_sheet_analysis" model="ir.actions.act_window"><field name="name">Panels by Sheet</field><field name="res_model">meb.customer.booking.form.line</field><field name="view_mode">pivot,graph</field><field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/></record>
+</odoo>

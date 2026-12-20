@@ -1,0 +1,35 @@
+<templates xml:space="preserve">
+  <t t-name="meb.BookingGrid">
+    <div class="meb_grid" t-on-keydown="this.onKey">
+      <p t-if="this.state.notice" class="alert alert-info py-2" role="status" t-out="this.state.notice"/>
+      <p t-if="this.state.error" class="alert alert-danger" role="alert" t-out="this.state.error"/>
+      <datalist id="meb_sheet_types"><option t-foreach="this.props.options.sheets" t-as="sheet" t-key="sheet.id" t-att-value="sheet.name"/></datalist>
+      <div t-if="this.state.rows.length" class="meb_bulk mb-2"><button type="button" class="btn btn-outline-danger btn-sm" t-on-click="() => this.state.confirmDelete = true">Delete selected rows</button>
+        <span t-if="this.state.confirmDelete" class="ms-2">Delete checked rows? <button type="button" class="btn btn-danger btn-sm" t-on-click="this.deleteSelected">Delete</button> <button type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.state.confirmDelete = false">Keep rows</button></span>
+      </div>
+      <div class="table-responsive"><table class="table table-bordered align-middle meb_cutting_table">
+        <thead><tr><th rowspan="2">S.No</th><th colspan="2">Size in <t t-out="this.state.unit === 'inch' ? 'Inches' : this.state.unit"/></th><th colspan="2">Length edges</th><th colspan="2">Width edges</th><th rowspan="2">Qty</th><th colspan="2">Total edging</th><th rowspan="2">Sheet type</th><th rowspan="2">Action</th></tr>
+          <tr><th>Length</th><th>Width</th><th>E1</th><th>E2</th><th>E1</th><th>E2</th><th>Inches</th><th>Feet</th></tr></thead>
+        <tbody>
+          <tr class="meb_entry"><t t-call="meb.GridRow" row="this.state.entry" entry="true" serial="this.state.rows.length + 1"/></tr>
+          <tr t-foreach="this.state.rows" t-as="row" t-key="row.id" class="meb_saved" t-att-class="{'table-danger': row.invalid}"><t t-call="meb.GridRow" row="row" entry="false" serial="row_index + 1"/></tr>
+        </tbody>
+      </table></div>
+      <div class="meb_totals" aria-live="polite"><strong>Total pieces: <span class="meb_total_panels" t-out="this.sheetSummary.panels"/></strong><strong>Sheets needed: <span class="meb_total_sheets" t-out="this.sheetSummary.sheets === null ? 'Check sheet sizes below' : this.sheetSummary.sheets"/></strong><span>Total edging: <b class="meb_total_inches" t-out="this.number(this.summary.inches)"/> in / <b class="meb_total_feet" t-out="this.number(this.summary.feet)"/> ft</span><small class="w-100">Sheet count uses the cutting layout and saw width configured for this booking.</small><small t-if="this.sheetSummary.byType.length" class="w-100"><t t-foreach="this.sheetSummary.byType" t-as="item" t-key="item.id"><span class="meb_sheet_estimate_type"><t t-out="item.name"/>: <t t-if="item.missing">sheet size missing in Sheet Types</t><t t-elif="item.tooLarge">more than 2,000 pieces; split this job</t><t t-else=""><t t-out="item.sheets"/> sheets<t t-if="item.unplaced">; <t t-out="item.unplaced"/> pieces do not fit</t></t> (<t t-out="item.pieces"/> pieces)</span><t t-if="item_index + 1 &lt; this.sheetSummary.byType.length"> · </t></t></small></div>
+    </div>
+  </t>
+  <t t-name="meb.GridRow">
+    <td data-label="S.No"><input t-if="!entry" type="checkbox" class="form-check-input meb_select" aria-label="Select row" t-att-checked="row.selected" t-on-change="ev => this.update(row, 'selected', ev)"/> <span t-out="serial"/></td>
+    <td data-label="Length"><input t-if="entry" type="text" inputmode="decimal" class="form-control meb_length" t-att-value="row.length" aria-label="Length" t-on-input="ev => this.dimension(row, 'length', ev)" t-ref="this.lengthRef"/><input t-else="" type="text" inputmode="decimal" class="form-control meb_length" t-att-value="row.length" aria-label="Length" t-on-input="ev => this.dimension(row, 'length', ev)"/><small t-if="this.state.unit !== 'mm' &amp;&amp; row.length" class="text-muted meb_length_mm"><t t-out="row.length_mm"/> mm</small></td>
+    <td data-label="Width"><input type="text" inputmode="decimal" class="form-control meb_width" t-att-value="row.width" aria-label="Width" t-on-input="ev => this.dimension(row, 'width', ev)"/><small t-if="this.state.unit !== 'mm' &amp;&amp; row.width" class="text-muted meb_width_mm"><t t-out="row.width_mm"/> mm</small></td>
+    <td data-label="Length E1"><input type="checkbox" class="form-check-input" aria-label="Length edge 1" t-att-checked="row.edge_l1" t-on-change="ev => this.update(row, 'edge_l1', ev)"/></td>
+    <td data-label="Length E2"><input type="checkbox" class="form-check-input" aria-label="Length edge 2" t-att-checked="row.edge_l2" t-on-change="ev => this.update(row, 'edge_l2', ev)"/></td>
+    <td data-label="Width E1"><input type="checkbox" class="form-check-input" aria-label="Width edge 1" t-att-checked="row.edge_w1" t-on-change="ev => this.update(row, 'edge_w1', ev)"/></td>
+    <td data-label="Width E2"><input type="checkbox" class="form-check-input" aria-label="Width edge 2" t-att-checked="row.edge_w2" t-on-change="ev => this.update(row, 'edge_w2', ev)"/></td>
+    <td data-label="Qty"><input type="number" min="1" max="9999" step="1" class="form-control meb_qty" aria-label="Quantity" t-att-value="row.qty" t-on-input="ev => this.update(row, 'qty', ev)"/></td>
+    <td data-label="Edging in" t-out="this.number(this.preview(row).inches)"/>
+    <td data-label="Edging ft" t-out="this.number(this.preview(row).feet)"/>
+    <td data-label="Sheet"><input type="text" class="form-control meb_sheet" list="meb_sheet_types" aria-label="Sheet type" placeholder="Enter sheet type" maxlength="150" t-att-value="row.sheet_name" t-on-input="ev => this.sheet(row, ev)"/></td>
+    <td data-label="Action"><button t-if="entry" type="button" class="btn btn-primary meb_add" t-on-click="this.add">+ Add</button><button t-else="" type="button" class="btn btn-outline-danger meb_delete" t-on-click="() => this.remove(row)">Del</button></td>
+  </t>
+</templates>

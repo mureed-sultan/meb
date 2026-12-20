@@ -1,0 +1,155 @@
+.o_meb_contact {
+    max-width: none;
+    .o_form_sheet_bg, .o_form_sheet { max-width: none; }
+}
+
+.o_meb_booking {
+    max-width: none;
+    .o_form_sheet_bg, .o_form_sheet { max-width: none; }
+    --meb-ink: #172033;
+    --meb-purple: #7135cf;
+    --meb-line: #d9dce5;
+    color: var(--meb-ink);
+    .o_form_sheet_bg { background: #f5f6fa; }
+    .o_form_sheet { border: 1px solid var(--meb-line); border-radius: 12px; box-shadow: 0 2px 10px #1720330a; }
+    .oe_title { padding: .8rem 1rem; margin: 0 0 1rem; border: 1px solid var(--meb-line); border-radius: 10px; background: linear-gradient(100deg, #fff 56%, #f0faf5); }
+    .oe_title h1 { color: #111827; }
+    .o_form_statusbar { background: #fff; }
+    .o_form_statusbar .o_arrow_button.btn-primary { color: #fff; background: var(--meb-purple); border-color: var(--meb-purple); }
+    .o_form_view .o_statusbar_buttons .btn-primary, .o_form_view .o_statusbar_buttons .oe_highlight { background-color: var(--meb-purple); border-color: var(--meb-purple); }
+    .o_form_view .o_statusbar_buttons .btn-primary:hover, .o_form_view .o_statusbar_buttons .oe_highlight:hover { background-color: #5f25bb; border-color: #5f25bb; }
+    .o_statusbar_buttons button[name="action_print_cutlist"] { background: #138a81; border-color: #138a81; color: #fff; }
+    .o_statusbar_buttons button[name="action_print_booking"], .o_statusbar_buttons button[name="action_print_job_receipt"] { background: #1676b8; border-color: #1676b8; color: #fff; }
+    .o_statusbar_buttons button[name="action_export_csv"] { background: #d48a18; border-color: #d48a18; color: #fff; }
+    .o_statusbar_buttons button[name="action_cancel"] { background: #cf3153; border-color: #cf3153; color: #fff; }
+    .o_statusbar_buttons button[name="action_create_invoice"] { background: #5644cc; border-color: #5644cc; color: #fff; }
+    .meb_booking_header {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+        gap: 1rem;
+        align-items: stretch;
+    }
+    .meb_booking_details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin: 0 0 1rem;
+        > .o_inner_group, > .o_group { width: auto; min-width: 0; padding: 1rem; border: 1px solid var(--meb-line); border-radius: 9px; }
+        > .meb_booking_contact { background: linear-gradient(135deg, #f0f6ff, #eaf2fc); border-color: #cfddf0; }
+        > .meb_booking_order { background: linear-gradient(135deg, #fff9eb, #fff5df); border-color: #eadbb8; }
+        > .meb_booking_specs { background: linear-gradient(135deg, #effbf5, #e8f8f0); border-color: #c8e5d5; }
+        .o_group_title { color: #25364f; font-weight: 600; }
+        .o_field_widget input, .o_field_widget textarea, .o_field_widget select { border-color: #d6dce6; }
+        .o_field_widget input:focus, .o_field_widget textarea:focus, .o_field_widget select:focus { border-color: var(--meb-purple); box-shadow: 0 0 0 .15rem #7135cf25; }
+        input[type="checkbox"] { accent-color: var(--meb-purple); }
+    }
+    .meb_booking_services { min-width: 0; padding: 1rem; border: 1px solid #bfe4d5; border-radius: 9px; background: linear-gradient(135deg, #effbf7, #e7f8f2); }
+    .meb_booking_workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+        gap: 1rem;
+        align-items: start;
+        > * { min-width: 0; width: 100%; }
+        .o_notebook {
+            --Notebook-margin-x: 0;
+            --Notebook-padding-x: 0;
+        }
+        .o_notebook .nav-link.active { color: var(--meb-purple); border-color: transparent transparent var(--meb-purple); }
+        .o_notebook .nav-link:hover { color: #5f25bb; }
+        .o_field_x2many { min-width: 0; max-width: 100%; }
+    }
+    .meb_booking_totals {
+        display: grid;
+        gap: .75rem;
+        > div { min-width: 0; padding: .8rem; border: 1px solid var(--meb-line); border-radius: 9px; background: #fff; }
+        > div:first-child { background: linear-gradient(135deg, #fff9e9, #fff4d5); border-color: #ead99f; }
+        > div:nth-child(2) { background: linear-gradient(135deg, #f7f2ff, #f1eafe); border-color: #d9c9ef; }
+        .o_group { margin: 0; }
+        .o_group .o_field_widget[name="amount_balance"] { color: #6031a3; font-weight: 700; }
+        .o_group .o_field_widget[name="amount_due"] { font-weight: 700; }
+        .o_group_title { color: #26384d; font-weight: 600; text-transform: uppercase; font-size: .75rem; }
+    }
+    .meb_cutting_lines .o_list_table thead th { background: #202b3d; color: #fff; }
+    .meb_cutting_lines .o_data_row:nth-child(even) { background: #f6f7fa; }
+    .meb_cutting_lines .o_data_row td[name^="length_"], .meb_cutting_lines .o_data_row td[name^="width_"] { background-color: #fff9e8; }
+    .meb_cutting_lines .o_data_row td[name^="edge_"] { background-color: #f5efff; }
+    .meb_cutting_lines .o_data_row td[name="qty"] { background-color: #effaf4; }
+    .meb_cutting_lines input[type="checkbox"] { accent-color: var(--meb-purple); }
+    .meb_jobs_widget { display: grid; gap: .8rem; }
+    .meb_jobs_toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .meb_jobs_toolbar h3 { margin: 0; color: #25364f; font-size: 1rem; font-weight: 700; }
+    .meb_jobs_toolbar p { margin: .25rem 0 0; color: #64748b; font-size: .85rem; }
+    .meb_jobs_actions, .meb_job_prints { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .meb_job_card { overflow: hidden; border: 1px solid #d9dce5; border-radius: 9px; background: #fff; }
+    .meb_job_heading { display: flex; justify-content: space-between; align-items: center; gap: .7rem; padding: .55rem .7rem; background: linear-gradient(100deg, #f4effc, #f8f7fc); }
+    .meb_job_toggle { display: flex; min-width: 0; align-items: center; gap: .6rem; border: 0; background: none; color: #492580; text-align: left; }
+    .meb_job_toggle strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meb_job_badge { flex: 0 0 auto; padding: .2rem .55rem; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .75rem; }
+    .meb_job_count { flex: 0 0 auto; color: #64748b; font-size: .8rem; }
+    .meb_job_body { min-width: 0; }
+    .meb_booking_workspace:not(:has(> .meb_booking_totals)), .meb_booking_header:not(:has(> .meb_booking_services)) { grid-template-columns: minmax(0, 1fr); }
+    .meb_inline_job {
+        .o_content { overflow: visible; }
+        .o_form_statusbar { position: static; }
+        .o_form_sheet_bg { padding: .9rem; background: #fff; }
+        .o_form_sheet { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+        .meb_booking_details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .meb_job_card.is_locked .meb_job_heading { background: #f4f5f7; }
+    .meb_booking_workspace + .mt-3 { padding: .8rem; border: 1px solid #d4d6eb; border-radius: 9px; background: linear-gradient(110deg, #f2f3ff, #f6f5ff); }
+    :is(.meb_cutting_lines, .meb_extra_charges, .meb_order_jobs) .o_list_table {
+        th, td { padding-inline: 4px; }
+        th { white-space: normal; }
+        th .text-truncate { white-space: normal; }
+        .o_list_actions_header, .o_list_record_remove { padding-inline: 8px !important; }
+    }
+    @media (max-width: 991.98px) {
+        .meb_booking_header { grid-template-columns: minmax(0, 1fr); }
+        .meb_booking_details { grid-template-columns: repeat(auto-fit, minmax(unquote("min(100%, 19rem)"), 1fr)); }
+        .meb_booking_workspace { grid-template-columns: minmax(0, 1fr); }
+        .meb_job_heading { align-items: flex-start; flex-direction: column; }
+        .meb_booking_totals { grid-template-columns: repeat(auto-fit, minmax(unquote("min(100%, 17rem)"), 1fr)); }
+        :is(.meb_cutting_lines, .meb_extra_charges, .meb_order_jobs) .o_list_table {
+            display: block;
+            width: 100% !important;
+            thead, tfoot { @include visually-hidden(); }
+            tbody {
+                display: block;
+                > tr:not([class]) { display: none; }
+                > tr.d-print-none { display: block; }
+            }
+            .o_field_x2many_list_row_add { display: block; }
+            .o_field_x2many_list_row_add button, .o_list_record_remove button { min-height: 44px; }
+            .o_data_row {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: .75rem;
+                padding-block: .75rem;
+                > td { display: block !important; min-width: 0; width: auto !important; }
+                > td[name]::before { display: block; font-weight: bold; }
+                @each $field, $label in (
+                    serial_no: "Panel", length_in: "Length in", width_in: "Width in",
+                    length_cm: "Length cm", width_cm: "Width cm", length_mm: "Length mm", width_mm: "Width mm",
+                    edge_l1: "L1", edge_l2: "L2", edge_w1: "W1", edge_w2: "W2",
+                    qty: "Qty", edging_in: "Edging in", edging_ft: "Edging ft", sheet_product_id: "Sheet",
+                    name: "Description", rate: "Unit Price", amount: "Total", job_number: "Job", job_detail: "Description", order_date: "Date", size_unit: "Size Unit", total_panels: "Pieces", amount_due: "Job Total", amount_received: "Paid", amount_balance: "Due", state: "Status"
+                ) {
+                    > td[name="#{$field}"]::before { content: $label; }
+                }
+                > td[name="sheet_product_id"] { grid-column: span 2; }
+                > td[name="name"] { grid-column: 1 / -1; white-space: normal; }
+            }
+        }
+    }
+    @media (max-width: 575.98px) {
+        .meb_inline_job .meb_booking_details { grid-template-columns: minmax(0, 1fr); }
+        :is(.meb_cutting_lines, .meb_extra_charges, .meb_order_jobs) .o_list_table .o_data_row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .meb_cutting_totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem 1.5rem;
+        > span { display: inline-flex; align-items: baseline; gap: .5rem; }
+        label, .o_field_widget { width: auto; margin: 0; }
+    }
+}

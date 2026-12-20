@@ -1,0 +1,63 @@
+<odoo>
+  <template id="ledger_styles"><t t-call="meb.print_styles"/>    <style>
+      body { height:auto; }
+      .meb_ledger { font-family: Arial, sans-serif; font-size: 10px; color:#000; }
+      .meb_ledger table, .meb_ledger tbody, .meb_ledger thead, .meb_ledger tr, .meb_ledger td, .meb_ledger th { border:0; }
+      .meb_ledger table { width:100%; border-collapse:collapse; table-layout:fixed; }
+      .meb_ledger td, .meb_ledger th { padding:4px; vertical-align:top; }
+      .meb_ledger .num { text-align:right; white-space:nowrap; }
+      .meb_ledger .ledger_heading { border:1px solid #000; height:28mm; }
+      .meb_ledger .brand { font-size:22px; letter-spacing:1px; }
+      .meb_ledger .contact { font-size:10px; margin-top:5px; }
+      .meb_ledger .account_header { border:1px solid #000; border-top:0; padding:6px 10px; }
+      .meb_ledger .ledger_table { font-size:10px; }
+      .meb_ledger .ledger_table thead { display:table-header-group; }
+      .meb_ledger .ledger_table th { border-bottom:1px solid #000; text-align:left; font-weight:bold; }
+      .meb_ledger .ledger_table th.num { text-align:right; }
+      .meb_ledger .voucher { word-wrap:break-word; font-size:8px; }
+      .meb_ledger .entry_table &gt; tbody &gt; tr &gt; td { border:1px solid #000; }
+      .meb_ledger .ledger_entry &gt; td { padding:0; }
+      .meb_ledger .ledger_entry { page-break-inside:avoid; }
+      .meb_ledger .ledger_detail td { border:0; padding:2px 4px; font-size:9px; }
+      .meb_ledger .closing { margin-top:8px; font-size:38px; page-break-inside:avoid; }
+      .meb_ledger .closing td:last-child { border-top:1px solid #000; border-bottom:1px solid #000; font-weight:bold; }
+    </style></template>
+  <template id="customer_ledger_document"><t t-if="basis == 'bookings'" t-call="meb.customer_statement_document"/><t t-else=""><t t-call="web.html_container"><t t-foreach="statements" t-as="statement">
+    <t t-set="o" t-value="statement['partner']"/>
+
+    <div class="header meb_print meb_ledger"><t t-call="meb.ledger_styles"/>
+      <table class="ledger_heading"><tr><td style="width:60%;padding:8px 10px"><t t-call="meb.company_print_details"/></td><td style="width:18%;text-align:center;vertical-align:middle"><t t-call="meb.report_logo"/></td><td style="width:22%;text-align:right;padding:18px 8px 5px"><strong style="font-size:13px">General Ledger</strong><div style="margin-top:9px">Page <span class="page"/> of <span class="topage"/></div></td></tr>
+        <tr><td colspan="3" style="text-align:right;padding-right:8px">From: <span t-out="date_from" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/>    To: <span t-out="date_to" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/>   (<span t-field="company.currency_id.name"/>)</td></tr></table>
+      <div class="account_header"><div><strong>Account Code:    <span t-field="o.ref"/></strong></div><div style="margin-top:8px">Account Title</div><div style="margin-top:8px;font-weight:bold" t-field="o.name"/></div>
+    </div>
+    <div class="article meb_ledger" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id"><div class="page"><t t-call="meb.ledger_styles"/>
+      <table class="ledger_table"><colgroup><col style="width:8%"/><col style="width:11%"/><col style="width:44%"/><col style="width:12%"/><col style="width:12%"/><col style="width:13%"/></colgroup>
+        <thead><tr><th>Date</th><th>VouchNo</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
+        <tbody>
+          <tr><td colspan="5" style="text-align:center;border-bottom:1px solid #000;font-weight:bold">****** Opening Balance ******</td><td class="num" style="border-bottom:1px solid #000"><span t-out="statement['opening']" t-options="{'widget':'float','precision':2}"/></td></tr>
+        </tbody><tbody>
+        <tr t-foreach="statement['entries']" t-as="entry" class="ledger_entry"><td colspan="6"><table class="entry_table">
+          <colgroup><col style="width:8%"/><col style="width:11%"/><col style="width:44%"/><col style="width:12%"/><col style="width:12%"/><col style="width:13%"/></colgroup><tbody>
+            <t t-set="move" t-value="entry['move']"/>
+            <t t-set="is_invoice" t-value="move.move_type in ('out_invoice','out_refund')"/>
+          <tr>
+            <td t-att-rowspan="2 if is_invoice else 1"><span t-out="entry['date']" t-options="{'widget':'date','format':'dd-MMM-yy'}"/></td><td class="voucher"><span t-field="move.name"/></td>
+            <td><t t-if="move.move_type == 'out_invoice'">Sale of Item on Inv No <span t-field="move.name"/></t><t t-elif="move.move_type == 'out_refund'">Credit Note <span t-field="move.name"/></t><t t-else="" t-out="entry['narration']"/></td>
+            <td class="num" t-att-rowspan="2 if is_invoice else 1"><span t-if="entry['debit']" t-out="entry['debit']" t-options="{'widget':'float','precision':2}"/><t t-else="">-</t></td>
+            <td class="num" t-att-rowspan="2 if is_invoice else 1"><span t-if="entry['credit']" t-out="entry['credit']" t-options="{'widget':'float','precision':2}"/><t t-else="">-</t></td>
+            <td class="num" t-att-rowspan="2 if is_invoice else 1"><span t-out="entry['balance']" t-options="{'widget':'float','precision':2}"/></td>
+          </tr>
+          <tr t-if="is_invoice"><td colspan="2" style="padding:0">
+              <table class="ledger_detail"><colgroup><col style="width:46%"/><col style="width:14%"/><col style="width:18%"/><col style="width:22%"/></colgroup>
+                <tr t-foreach="move.invoice_line_ids.filtered(lambda l: l.display_type == 'product')" t-as="line"><td><span t-out="line.name"/></td><td class="num"><span t-field="line.quantity" t-options="{'precision':2}"/></td><td class="num"><span t-field="line.price_unit" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td></tr>
+              </table>
+              <div style="font-size:8px;text-align:right;padding:2px 4px">Invoice amounts: <span t-field="move.currency_id.name"/>; Tax: <span t-field="move.amount_tax" t-options="{'widget':'float','precision':2}"/></div>
+            </td></tr>
+        </tbody></table></td></tr>
+          <tr style="font-weight:bold;border-top:1px solid #000;border-bottom:1px solid #000"><td colspan="3"/><td class="num"><span t-out="statement['debit']" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-out="statement['credit']" t-options="{'widget':'float','precision':2}"/></td><td/></tr>
+        </tbody>
+      </table>
+      <table class="closing"><tr><td style="width:45%">Closing Balance:</td><td class="num"><span t-out="statement['closing']" t-options="{'widget':'float','precision':2}"/></td></tr></table>
+    </div></div>
+  </t></t></t></template>
+</odoo>

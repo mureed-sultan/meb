@@ -1,0 +1,38 @@
+<odoo>
+  <template id="workshop_sheet_summary">
+    <h3>Sheets required</h3>
+    <table class="panel_table sheet_requirements">
+      <thead><tr><th>Sheet type</th><th>Sheet size (mm)</th><th>Sheets required</th><th>Pieces</th></tr></thead>
+      <tbody><tr t-foreach="booking._workshop_plans()" t-as="plan">
+        <td t-out="plan['name']"/><td><t t-out="plan['length_mm']"/> x <t t-out="plan['width_mm']"/></td>
+        <td t-out="plan['sheet_count']"/><td t-out="plan['piece_count']"/>
+      </tr></tbody>
+    </table>
+    <p>Saw cut width: <strong t-field="booking.cutting_kerf_mm"/> mm. All cutting dimensions below are in millimetres.</p>
+  </template>
+  <template id="workshop_diagrams">
+    <style>
+      .workshop_page { font-family: Arial, sans-serif; color: #111; page-break-before: always; page-break-inside: avoid; }
+      .workshop_page h2 { font-size: 20px; margin: 0 0 8px; }
+      .workshop_page h3 { font-size: 17px; margin: 10px 0; }
+      .workshop_page p { font-size: 12px; margin: 6px 0; }
+      .workshop_page .sheet_image { width: 100%; max-height: 165mm; object-fit: contain; }
+    </style>
+    <t t-foreach="booking._workshop_plans()" t-as="plan">
+      <t t-foreach="plan['sheets']" t-as="board">
+        <div class="page workshop_page">
+          <h2>WORKSHOP CUTTING PLAN - ALL SIZES IN MM</h2>
+          <p><strong t-field="booking.order_name"/> / Job <span t-field="booking.job_number"/> | Carpenter: <span t-field="booking.carpenter_id.name"/> | Customer: <span t-field="booking.customer_name"/></p>
+          <h3><span t-out="plan['name']"/> - Sheet <t t-out="board_index + 1"/> / <t t-out="plan['sheet_count']"/></h3>
+          <p><strong><t t-out="plan['length_mm']"/> mm x <t t-out="plan['width_mm']"/> mm</strong> | <t t-out="len(board['pieces'])"/> pieces | Saw cut: <t t-out="plan['kerf_mm']"/> mm</p>
+          <img class="sheet_image" t-att-src="board['diagram']" alt="Full sheet cutting layout in millimetres"/>
+          <div class="sheet_sections" style="border:1px solid #777;padding:6px">
+            <strong>Side sections in mm - top/bottom: left to right; left/right: top to bottom</strong>
+            <p t-foreach="board['sections']" t-as="section" style="font-size:10px"><strong><t t-out="section['side']"/>: </strong><t t-foreach="section['segments']" t-as="segment"><t t-if="segment_index"> + </t><t t-out="segment['label']"/>: <t t-out="segment['length_mm']"/> mm</t></p>
+          </div>
+          <p>Double lines mark edging. Hatched areas are offcuts; pink gaps are saw loss. Check sheet size, grain direction and saw cut width before cutting.</p>
+        </div>
+      </t>
+    </t>
+  </template>
+</odoo>

@@ -1,0 +1,104 @@
+$meb-walnut: #3b2419;
+$meb-bark: #5a3827;
+$meb-amber: #d18a43;
+$meb-cream: #f8f1e6;
+
+.o_meb_carpenter_login, .o_meb_carpenter_portal {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: $meb-walnut;
+    background: $meb-cream;
+    min-height: 75vh;
+    padding: clamp(1rem, 4vw, 3rem);
+    .meb_wood_kicker { color: $meb-amber; font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .meb_wood_button { background: $meb-amber; border-color: $meb-amber; color: #24170f; font-weight: 700; }
+    .meb_wood_button:hover { background: #e0a05b; border-color: #e0a05b; }
+}
+.o_meb_carpenter_booking {
+    background: $meb-cream;
+    .meb_fields { background: #fffdf9; border-color: #e6d7c3; }
+    .meb_cutting_table th { background: $meb-bark; }
+    .meb_entry td { background: #f5e7d5; }
+    .meb_totals { background: #f1e5d3; border-color: $meb-bark; }
+    .meb_submit { border-color: $meb-amber; background: $meb-amber; color: $meb-walnut; font-weight: 800; }
+    .meb_submit:hover { border-color: #e0a05b; background: #e0a05b; color: $meb-walnut; }
+}
+.meb_login_shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    max-width: 1120px;
+    min-height: 610px;
+    margin: 1rem auto;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    box-shadow: 0 24px 70px #3b241933;
+    > section { min-width: 0; }
+    .meb_login_story { position: relative; display: flex; flex-direction: column; justify-content: center; padding: clamp(2rem, 6vw, 5rem); color: #fff8ee; background: repeating-linear-gradient(7deg, #ffffff08 0 2px, transparent 2px 34px), linear-gradient(135deg, $meb-walnut, $meb-bark 60%, #795132); }
+    .meb_login_story img { width: 104px; height: 104px; object-fit: contain; padding: 12px; margin-bottom: 2rem; background: #fff8ee; border-radius: 1rem; }
+    .meb_login_story h1 { max-width: 13ch; margin: .7rem 0 1rem; color: inherit; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; }
+    .meb_login_story p { max-width: 34rem; color: #f1dfc9; font-size: 1.1rem; }
+    .meb_login_card { align-self: center; padding: clamp(1.5rem, 4vw, 3.5rem); background: #fffdf9; }
+    .meb_login_card h2 { margin-top: .5rem; font-size: 2rem; }
+    .meb_login_card .form-control { border-color: #d9c7af; }
+    .meb_login_card .form-control:focus { border-color: $meb-amber; box-shadow: 0 0 0 .2rem #d18a4330; }
+    .meb_back_link { display: inline-block; margin-top: 1.5rem; color: $meb-bark; }
+}
+.o_meb_carpenter_portal {
+    max-width: 1320px;
+    margin: 0 auto;
+    .meb_carpenter_header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-radius: 1rem; background: $meb-walnut; color: #fff8ee; }
+    .meb_carpenter_brand, .meb_carpenter_header nav { display: flex; align-items: center; gap: 1rem; }
+    .meb_carpenter_header > *, .meb_orders_intro > *, .meb_order_heading > *, .meb_job_row > * { min-width: 0; }
+    .meb_carpenter_header nav { flex-wrap: wrap; }
+    .meb_carpenter_brand { color: inherit; font-weight: 800; text-decoration: none; }
+    .meb_carpenter_brand img { flex-shrink: 0; width: 46px; height: 46px; padding: 4px; object-fit: contain; background: #fff8ee; border-radius: .6rem; }
+    .meb_carpenter_header nav form { margin: 0; }
+    .meb_carpenter_header nav a:not(.btn), .meb_logout { color: #fff8ee; text-decoration: none; }
+    .meb_nav_active { font-weight: 800; }
+    .meb_carpenter_content { max-width: 1120px; margin: 2.5rem auto; }
+    .meb_orders_intro { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .meb_orders_intro > div { flex: 1; }
+    .meb_orders_intro > a { flex-shrink: 0; }
+    .meb_orders_intro h1 { margin: .4rem 0; }
+    .meb_order_filters { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(12rem, .7fr) auto; align-items: end; gap: .8rem; margin: 1.5rem 0; padding: 1rem; border: 1px solid #e6d7c3; border-radius: .9rem; background: #fffdf9; }
+    .meb_order_filters label { display: block; margin-bottom: .3rem; color: $meb-bark; font-size: .85rem; font-weight: 700; }
+    .meb_order_filters .form-control, .meb_order_filters .form-select { min-height: 44px; border-color: #d9c7af; }
+    .meb_no_matches { padding: 1rem; border-radius: .75rem; background: #fffdf9; color: $meb-bark; }
+    .meb_order_pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+    .meb_empty_orders, .meb_order_card { margin-bottom: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid #e6d7c3; border-radius: 1rem; background: #fffdf9; box-shadow: 0 8px 26px #3b24190b; }
+    .meb_order_heading, .meb_job_row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .meb_order_heading { align-items: flex-start; flex-wrap: wrap; }
+    .meb_order_heading > div:first-child { flex: 1 1 16rem; }
+    .meb_order_heading > div:last-child { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .meb_order_heading h2 { margin: .3rem 0; }
+    .meb_status_badge { display: inline-block; flex: 0 0 auto; max-width: 100%; padding: .35rem .75rem; border-radius: 999px; background: #efe4d5; color: $meb-bark; font-size: .82rem; font-weight: 700; }
+    .meb_job_rows { margin-top: 1rem; border-top: 1px solid #eadfce; }
+    .meb_job_row { padding: .9rem 0; border-bottom: 1px solid #eadfce; }
+    .meb_job_row div { display: grid; gap: .2rem; }
+    .meb_job_row small { color: #705b4c; }
+    .meb_job_row a { flex: 0 0 auto; color: $meb-bark; font-weight: 700; }
+}
+@media (max-width: 767px) {
+    .o_meb_carpenter_login, .o_meb_carpenter_portal {
+        padding: .75rem;
+        .form-control, .form-select { min-width: 0; min-height: 44px; font-size: 16px; }
+        .btn { min-height: 44px; }
+    }
+    .meb_login_shell { grid-template-columns: minmax(0, 1fr); min-height: 0; margin: 0 auto; }
+    .meb_login_shell .meb_login_story { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: .75rem; min-height: 0; padding: 1rem; }
+    .meb_login_shell .meb_login_story img { width: 56px; height: 56px; margin: 0; }
+    .meb_login_shell .meb_login_story h1 { grid-column: 1 / -1; max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.2; }
+    .meb_login_shell .meb_login_story p { display: none; }
+    .meb_login_shell .meb_login_card { padding: 1.25rem; }
+    .meb_login_shell .meb_login_card h2 { font-size: 1.6rem; }
+    .o_meb_carpenter_portal .meb_carpenter_header, .o_meb_carpenter_portal .meb_orders_intro { align-items: flex-start; flex-direction: column; }
+    .o_meb_carpenter_portal .meb_carpenter_header nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: .5rem; }
+    .o_meb_carpenter_portal .meb_carpenter_header nav form { grid-column: 1 / -1; }
+    .o_meb_carpenter_portal .meb_carpenter_header nav a, .o_meb_carpenter_portal .meb_logout { display: flex; align-items: center; justify-content: center; min-height: 44px; width: 100%; }
+    .o_meb_carpenter_portal .meb_job_row { align-items: flex-start; flex-wrap: wrap; }
+    .o_meb_carpenter_portal .meb_job_row > div { flex-basis: 100%; }
+    .o_meb_carpenter_portal .meb_job_row a { display: inline-flex; align-items: center; min-height: 44px; }
+    .o_meb_carpenter_portal .meb_order_filters { grid-template-columns: 1fr; }
+    .o_meb_carpenter_portal .meb_orders_intro { gap: .5rem; }
+    .o_meb_carpenter_portal .meb_orders_intro > a { width: 100%; }
+}

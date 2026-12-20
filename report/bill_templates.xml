@@ -1,0 +1,180 @@
+<odoo>
+  <template id="print_styles">
+    <style>
+      .meb_print { font-family: Arial, sans-serif; font-size: 10px; color: #000; }
+      .meb_print table { width: 100%; border-collapse: collapse; }
+      .meb_print table, .meb_print tbody, .meb_print thead, .meb_print tr, .meb_print td, .meb_print th { border: 0; }
+      .meb_print th { font-weight: bold; }
+      .meb_print td, .meb_print th { padding: 3px 2px; vertical-align: middle; }
+      .meb_print .num { text-align: right; white-space: nowrap; }
+      .meb_print .center { text-align: center; }
+      .meb_print .brand { font-size: 26px; font-weight: bold; line-height: 1.15; }
+      .meb_print .contact { font-size: 9px; font-weight: bold; margin-top: 5px; }
+      .meb_print .company_box td { border: 1px solid #000; padding: 6px 3px; }
+      .meb_print .company_logo { width: 24%; text-align: center; }
+      .meb_print .company_logo img { max-height: 75px; max-width: 110px; height: auto; width: auto; }
+      .meb_print .booking_meta { border: 1px solid #000; border-top: 0; font-weight: bold; table-layout: fixed; }
+      .meb_print .booking_meta td { padding: 3px 2px; overflow-wrap: anywhere; }
+      .meb_print .panel_table { table-layout: fixed; font-size: 9px; }
+      .meb_print .panel_table td, .meb_print .panel_table th { border: 1px solid #000; padding: 3px 2px; overflow-wrap: anywhere; }
+      .meb_print .panel_table thead { display: table-header-group; }
+      .meb_print .panel_table tr { page-break-inside: avoid; }
+      .meb_print .sheet_heading td { background: #ffff99; font-weight: bold; font-size: 11px; padding: 2px 0; }
+      .meb_print .panel_row td { height: 23px; }
+      .meb_print .subtotal td, .meb_print .grand_total td { font-weight: bold; padding-top: 2px; padding-bottom: 2px; }
+      .meb_print .bill_charges { width: 51%; margin-left: auto; margin-top: 18px; border: 1px solid #000; page-break-inside: avoid; font-weight: bold; }
+      .meb_print .bill_charges th, .meb_print .bill_charges .charge td { border: 1px solid #000; }
+      .meb_print .bill_charges .balance td { padding: 5px 3px; }
+      .meb_print .bill_charges td[rowspan] { border-right: 1px solid #000; }
+      .meb_print .bill_charges .rule td { border-top: 1px solid #000; }
+      .meb_print .document_note { margin-top: 12px; white-space: pre-wrap; }
+    </style>
+  </template>
+  <template id="report_logo">
+    <img t-att-src="env['ir.actions.report']._meb_logo_data_uri()" alt="Mardan Edge Banding logo" style="max-height:75px;max-width:110px;height:auto;width:auto"/>
+  </template>
+  <template id="company_print_header">
+    <table class="company_box"><tr><td><t t-call="meb.company_print_details"/></td><td class="company_logo"><t t-call="meb.report_logo"/></td></tr></table>
+  </template>
+  <template id="company_print_details">
+    <div class="brand">MARDAN EDGE BANDING</div>
+    <div class="contact">Mohabbat Abad Pattak, Near Alfalah Bank, Oppt. Sheikh Maltoon Town Mardan</div>
+    <div class="contact">03126333869, Easypaisa 03126333869</div><div t-if="company.vat" class="contact">Tax ID: <span t-field="company.vat"/></div>
+  </template>
+  <template id="booking_print_header">
+    <t t-call="meb.company_print_header"/>
+    <table class="booking_meta"><colgroup><col style="width:47%"/><col style="width:29%"/><col style="width:24%"/></colgroup>
+      <tr><td>Name: <span style="margin-left:18px" t-field="booking.customer_name"/></td><td>Order Date: <span t-field="booking.order_date" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/></td><td>Order No: <span t-field="booking.order_name"/> / Job <span t-field="booking.job_number"/></td></tr>
+      <tr><td>Address: <span t-field="booking.customer_address"/></td><td>Cell No: <span t-field="booking.customer_phone"/></td><td>Cutting For: <span t-field="booking.cutting_list_type_id.name"/></td></tr>
+      <tr><td>Job Detail: <span t-if="not public_booking" t-field="booking.job_detail"/></td><td><t t-if="invoice">Invoice: <span t-field="invoice.name"/> <span t-if="invoice.state != 'posted'" t-field="invoice.state"/><br/>Invoice Date: <span t-field="invoice.invoice_date" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/></t></td><td/></tr>
+      <tr t-if="not public_booking and (invoice or booking.bill_to == 'carpenter')"><td colspan="2">Billed To: <span t-out="invoice.partner_id.name if invoice else booking.billing_partner_id.name"/><span t-if="invoice and invoice.partner_id.vat"> - Tax ID: <span t-field="invoice.partner_id.vat"/></span></td><td t-if="invoice">Currency: <span t-field="invoice.currency_id.name"/></td><td t-else=""/></tr>
+    </table>
+  </template>
+  <template id="booking_panel_table">
+    <t t-set="show_panel_names" t-value="any(booking.line_ids.mapped('panel_name'))"/><t t-set="unit_field" t-value="'mm' if workshop_print else {'inch':'in', 'cm':'cm', 'mm':'mm'}[booking.size_unit]"/>
+    <table class="panel_table"><colgroup><col style="width:5%"/><col style="width:15%" t-if="show_panel_names"/><col t-att-style="'width:10%' if show_panel_names else 'width:17.5%'"/><col t-att-style="'width:10%' if show_panel_names else 'width:17.5%'"/><col style="width:9%"/><col style="width:9%"/><col style="width:9%"/><col style="width:9%"/><col style="width:5%"/><col style="width:9.5%"/><col style="width:9.5%"/></colgroup>
+      <thead><tr class="center"><th rowspan="2">Sr No</th><th rowspan="2" t-if="show_panel_names">Type</th><th colspan="2">Size in <t t-out="'Millimetres (mm)' if workshop_print else {'inch':'Inches','cm':'Centimetres','mm':'Millimetres'}[booking.size_unit]"/></th><th colspan="2">Length Edging</th><th colspan="2">Width Edging</th><th rowspan="2">Qty</th><th colspan="2">Total Edging</th></tr>
+        <tr class="center"><th>Length</th><th>Width</th><th><t t-out="'L1' if workshop_print else 'Len-1'"/></th><th><t t-out="'L2' if workshop_print else 'Len-2'"/></th><th><t t-out="'W1' if workshop_print else 'Wid-1'"/></th><th><t t-out="'W2' if workshop_print else 'Wid-2'"/></th><th><t t-out="'mm' if workshop_print else 'inches'"/></th><th><t t-out="'Edges' if workshop_print else 'Feet'"/></th></tr></thead>
+      <tbody>
+        <t t-foreach="booking.line_ids.sheet_product_id.sorted(lambda s: s.name.casefold())" t-as="sheet">
+          <t t-set="panels" t-value="booking.line_ids.filtered(lambda l: l.sheet_product_id == sheet)"/>
+          <tr class="sheet_heading"><td t-att-colspan="11 if show_panel_names else 10"><span t-out="sheet.name"/></td></tr>
+          <tr t-foreach="panels" t-as="line" class="panel_row">
+            <td class="center"><span t-field="line.serial_no"/></td><td t-if="show_panel_names"><span t-out="line.panel_name or ''"/></td>
+            <td class="num"><span t-out="line['length_' + unit_field]" t-options="{'widget':'float','precision':3 if workshop_print else 2}"/></td><td class="num"><span t-out="line['width_' + unit_field]" t-options="{'widget':'float','precision':3 if workshop_print else 2}"/></td>
+            <td class="center"><t t-if="line.edge_l1">Edging</t></td><td class="center"><t t-if="line.edge_l2">Edging</t></td><td class="center"><t t-if="line.edge_w1">Edging</t></td><td class="center"><t t-if="line.edge_w2">Edging</t></td>
+            <td class="center"><span t-field="line.qty"/></td><td class="num"><span t-out="line.edging_mm if workshop_print else line.edging_in" t-options="{'widget':'float','precision':3 if workshop_print else 2}"/></td><td class="num"><span t-out="line.edge_count * line.qty if workshop_print else line.edging_ft" t-options="{'widget':'float','precision':0 if workshop_print else 2}"/></td>
+          </tr>
+          <tr class="subtotal"><td t-att-colspan="8 if show_panel_names else 7"/><td class="num"><span t-out="sum(panels.mapped('qty'))"/></td><td class="num"><span t-out="sum(panels.mapped('edging_mm' if workshop_print else 'edging_in'))" t-options="{'widget':'float','precision':3 if workshop_print else 2}"/></td><td class="num"><span t-out="sum(l.edge_count * l.qty for l in panels) if workshop_print else sum(panels.mapped('edging_ft'))" t-options="{'widget':'float','precision':0 if workshop_print else 2}"/></td></tr>
+        </t>
+        <tr class="grand_total"><td t-att-colspan="8 if show_panel_names else 7"/><td class="num"><span t-field="booking.total_panels"/></td><td class="num"><span t-out="sum(booking.line_ids.mapped('edging_mm')) if workshop_print else booking.total_edging_in" t-options="{'widget':'float','precision':3 if workshop_print else 2}"/></td><td class="num"><span t-out="sum(l.edge_count * l.qty for l in booking.line_ids) if workshop_print else booking.total_edging_ft" t-options="{'widget':'float','precision':0 if workshop_print else 2}"/></td></tr>
+      </tbody>
+    </table>
+  </template>
+  <template id="booking_charge_rows">
+        <t t-if="invoice"><tr class="charge" t-foreach="charge_lines" t-as="line"><td><span t-out="line.name"/></td><td class="num"><span t-out="line.price_unit * (1 - line.discount / 100)" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-field="line.quantity" t-options="{'precision':2}"/></td><td class="num"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':2}"/></td></tr></t>
+        <t t-else="">
+          <tr class="charge"><td><span t-field="booking.edging_product_id.name"/></td><td class="num"><span t-field="booking.edging_rate" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-field="booking.edging_qty" t-options="{'precision':2}"/></td><td class="num"><span t-field="booking.edging_amount" t-options="{'widget':'float','precision':2}"/></td></tr>
+          <tr class="charge" t-foreach="booking.sheet_summary_ids.filtered(lambda s: booking.legacy_sheet_billing and not s.customer_supplied)" t-as="line"><td><span t-field="line.sheet_product_id.name"/></td><td class="num"><span t-field="line.rate" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-field="line.qty" t-options="{'precision':2}"/></td><td class="num"><span t-field="line.amount" t-options="{'widget':'float','precision':2}"/></td></tr>
+          <tr class="charge" t-if="not booking.legacy_sheet_billing and booking.sheet_service_rate and booking.sheet_service_qty"><td>Sheet Cutting Service</td><td class="num"><span t-field="booking.sheet_service_rate" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-field="booking.sheet_service_qty" t-options="{'precision':2}"/></td><td class="num"><span t-field="booking.sheet_amount" t-options="{'widget':'float','precision':2}"/></td></tr>
+          <tr class="charge" t-foreach="booking.charge_line_ids" t-as="line"><td><span t-out="line.name or line.product_id.name"/></td><td class="num"><span t-field="line.rate" t-options="{'widget':'float','precision':2}"/></td><td class="num"><span t-field="line.qty" t-options="{'precision':2}"/></td><td class="num"><span t-field="line.amount" t-options="{'widget':'float','precision':2}"/></td></tr>
+        </t>
+  </template>
+  <template id="booking_bill_charges">
+    <t t-if="invoice">
+      <t t-set="discount_lines" t-value="invoice.invoice_line_ids.filtered(lambda l: any(s.meb_source == 'discount' for s in l.sale_line_ids))"/>
+      <t t-set="charge_lines" t-value="invoice.invoice_line_ids.filtered(lambda l: l.display_type == 'product') - discount_lines"/>
+      <t t-set="gross" t-value="sum(charge_lines.mapped('price_subtotal'))"/><t t-set="discount" t-value="-sum(discount_lines.mapped('price_subtotal'))"/>
+      <t t-set="net" t-value="invoice.amount_untaxed"/><t t-set="tax" t-value="invoice.amount_tax"/><t t-set="total" t-value="invoice.amount_total"/>
+      <t t-set="received" t-value="invoice.amount_total - invoice.amount_residual if invoice.state == 'posted' else min(booking.advance_amount, invoice.amount_total)"/>
+      <t t-set="remaining" t-value="invoice.amount_residual if invoice.state == 'posted' else max(invoice.amount_total - received, 0)"/>
+    </t>
+    <t t-else=""><t t-set="gross" t-value="booking.amount_total"/><t t-set="discount" t-value="booking.discount_amount"/><t t-set="net" t-value="booking.amount_net"/><t t-set="tax" t-value="0"/><t t-set="total" t-value="booking.amount_due"/><t t-set="received" t-value="booking.amount_received"/><t t-set="remaining" t-value="booking.amount_balance"/></t>
+    <table class="bill_charges"><colgroup><col style="width:43%"/><col style="width:17%"/><col style="width:15%"/><col style="width:25%"/></colgroup>
+      <thead><tr><th>Description</th><th>Price</th><th>Qty</th><th>Value</th></tr></thead><tbody>
+        <t t-call="meb.booking_charge_rows"/>
+        <tr class="balance"><td t-att-rowspan="5 + (2 if invoice else int(total != net))"/><td colspan="2">Total:</td><td class="num"><span t-out="gross" t-options="{'widget':'float','precision':2}"/></td></tr>
+        <tr class="balance"><td colspan="2">Discount:</td><td class="num"><span t-out="discount" t-options="{'widget':'float','precision':2}"/></td></tr>
+        <tr class="balance rule"><td colspan="2">Balance:</td><td class="num"><span t-out="net" t-options="{'widget':'float','precision':2}"/></td></tr>
+        <tr class="balance" t-if="invoice"><td colspan="2">Taxes:</td><td class="num"><span t-out="tax" t-options="{'widget':'float','precision':2}"/></td></tr>
+        <tr class="balance" t-if="invoice or total != net"><td colspan="2">Amount Due:</td><td class="num"><span t-out="total" t-options="{'widget':'float','precision':2}"/></td></tr>
+        <tr class="balance"><td colspan="2">Received / Settled:</td><td class="num"><span t-out="received" t-options="{'widget':'float','precision':2}"/></td></tr>
+        <tr class="balance rule"><td colspan="2">Net Balance:</td><td class="num"><span t-out="remaining" t-options="{'widget':'float','precision':2}"/></td></tr>
+      </tbody>
+    </table>
+    <p style="clear:both;text-align:right;font-size:9px"><t t-out="invoice.currency_id.name if invoice else booking.currency_id.name"/><t t-if="not invoice"> - Booking receipt; not a tax invoice. Posted invoice taxes are included in the outstanding balance.</t></p>
+  </template>
+  <template id="booking_print_body">
+    <t t-set="company" t-value="booking.company_id"/><t t-call="meb.print_styles"/>
+    <div class="meb_print page"><t t-call="meb.booking_print_header"/><t t-if="workshop_print" t-call="meb.workshop_sheet_summary"/><t t-call="meb.booking_panel_table"/>
+      <t t-if="show_prices" t-call="meb.booking_bill_charges"/>
+      <div class="document_note" t-field="booking.note"/>
+    </div>
+  </template>
+  <template id="cutlist_document"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id"><t t-set="booking" t-value="o"/><t t-set="invoice" t-value="False"/><t t-set="workshop_print" t-value="True"/><t t-set="show_prices" t-value="False"/><t t-call="meb.booking_print_body"/><t t-call="meb.workshop_diagrams"/></div></t></t></template>
+  <template id="booking_document"><t t-set="workshop_print" t-value="False"/><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id"><t t-set="booking" t-value="o"/><t t-set="invoice" t-value="False"/><t t-set="show_prices" t-value="True"/><t t-call="meb.booking_print_body"/></div></t></t></template>
+  <template id="booking_all_document">
+    <t t-set="workshop_print" t-value="False"/><t t-set="invoice" t-value="False"/>
+    <t t-call="web.html_container"><t t-foreach="docs.mapped(lambda job: job.project_id.main_booking_id or job).sorted('id')" t-as="o">
+      <t t-set="jobs" t-value="o.with_context(meb_job_form=False)._print_jobs()"/>
+      <t t-set="billed_jobs" t-value="jobs.filtered(lambda job: job.state != 'draft')"/>
+      <t t-set="company" t-value="o.company_id"/>
+      <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+        <t t-call="meb.print_styles"/>
+        <div class="page meb_print">
+          <t t-call="meb.company_print_header"/>
+          <h2 style="font-size:20px;margin:12px 0">BOOKING RECEIPT - ALL JOBS</h2>
+          <table class="booking_meta" style="border-top:1px solid #000"><tr><td>Booking: <strong t-field="o.order_name"/></td><td>Customer: <span t-field="o.customer_name"/></td><td>Carpenter: <span t-field="o.carpenter_id.name"/></td></tr>
+            <tr><td>Address: <span t-field="o.customer_address"/></td><td>Phone: <span t-field="o.customer_phone"/></td><td>Jobs: <t t-out="len(jobs)"/></td></tr></table>
+          <section t-foreach="jobs" t-as="booking" class="order_receipt_job" style="margin-top:14px">
+            <h3 style="font-size:14px;background:#eee;border:1px solid #777;padding:6px;margin:0;page-break-after:avoid">Job <span t-field="booking.job_number"/> - <span t-field="booking.order_date" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/><span t-if="booking.state == 'draft'"> - DRAFT QUOTE</span></h3>
+            <p style="margin:6px 0">Work: <span t-out="booking.job_detail or booking.cutting_list_type_id.name"/> | Billed To: <strong t-field="booking.billing_partner_id.name"/> | Size Unit: <span t-field="booking.size_unit"/></p>
+            <t t-call="meb.booking_panel_table"/>
+            <table class="panel_table job_charges" style="margin-top:8px"><colgroup><col style="width:55%"/><col style="width:15%"/><col style="width:15%"/><col style="width:15%"/></colgroup>
+              <thead><tr><th>Service / Extra Charge</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Value</th></tr></thead><tbody>
+                <t t-call="meb.booking_charge_rows"/>
+                <tr t-if="booking.discount_amount"><td colspan="3">Discount</td><td class="num" t-out="-booking.discount_amount" t-options="{'widget':'float','precision':2}"/></tr>
+              </tbody></table>
+            <div class="document_note" t-field="booking.note"/>
+          </section>
+          <h3 style="font-size:15px;margin-top:16px">Booking Total - All Jobs</h3>
+          <table class="panel_table order_receipt_summary" style="font-size:11px;margin-top:14px"><thead><tr><th>Job / Date</th><th>Work / Size Unit</th><th>Billed To</th><th class="num">Job Amount</th><th class="num">Paid / Settled</th><th class="num">Net Balance:</th></tr></thead><tbody>
+            <tr t-if="not jobs"><td colspan="6">No active jobs in this booking.</td></tr>
+            <tr t-foreach="jobs" t-as="job">
+              <td>Job <span t-field="job.job_number"/><br/><span t-field="job.order_date" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/><strong t-if="job.state == 'draft'"><br/>DRAFT QUOTE</strong></td>
+              <td><span t-out="job.job_detail or job.cutting_list_type_id.name"/><br/><span t-field="job.size_unit"/></td>
+              <td><span t-field="job.billing_partner_id.name"/></td>
+              <td class="num"><span t-field="job.amount_due"/></td><td class="num"><span t-field="job.amount_received"/></td><td class="num"><span t-field="job.amount_balance"/></td>
+            </tr>
+            <tr class="grand_total"><td colspan="3">ALL JOBS TOTAL (confirmed)</td>
+              <td class="num" t-out="sum(billed_jobs.mapped('amount_due'))" t-options="{'widget':'monetary','display_currency':o.currency_id}"/>
+              <td class="num" t-out="sum(billed_jobs.mapped('amount_received'))" t-options="{'widget':'monetary','display_currency':o.currency_id}"/>
+              <td class="num" t-out="sum(billed_jobs.mapped('amount_balance'))" t-options="{'widget':'monetary','display_currency':o.currency_id}"/>
+            </tr>
+          </tbody></table>
+          <p style="margin-top:10px">Cancelled jobs are excluded. Draft jobs are quotes and are excluded from combined totals.</p>
+          <p>Booking receipt; not a tax invoice. Billed totals and balances include posted invoice taxes where applicable. All amounts are in <span t-field="o.currency_id.name"/>.</p>
+        </div>
+      </div>
+    </t></t>
+  </template>
+  <template id="invoice_document"><t t-set="workshop_print" t-value="False"/><div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id"><t t-set="booking" t-value="o.meb_booking_id.sudo()"/><t t-set="invoice" t-value="o"/><t t-set="show_prices" t-value="True"/><t t-set="public_booking" t-value="False"/><t t-call="meb.booking_print_body"/></div></template>
+  <template id="invoice_report"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-if="o.meb_booking_id and o.move_type == 'out_invoice'" t-call="meb.invoice_document"/></t></t></template>
+  <template id="payment_receipt_layout">
+    <t t-call="web.basic_layout">
+      <t t-set="company" t-value="o.company_id"/>
+      <div class="header meb_print"><t t-call="meb.print_styles"/><t t-call="meb.company_print_header"/></div>
+      <t t-out="0"/>
+      <div class="footer"><t t-call="web.external_layout_footer_content" is_tagline_footer="True" is_centered_footer="True" footer_content_classes="'border-top pt-2 text-center'"/></div>
+    </t>
+  </template>
+  <template id="account_payment_meb_logo" inherit_id="account.report_payment_receipt_document">
+    <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
+      <attribute name="t-call">{{ 'meb.payment_receipt_layout' if o.meb_booking_id else 'web.external_layout' }}</attribute>
+    </xpath>
+  </template>
+  <template id="account_invoice_meb_layout" inherit_id="account.report_invoice_document">
+    <xpath expr="//t[@t-call='web.external_layout']" position="replace"><t t-if="o.meb_booking_id and o.move_type == 'out_invoice'" t-call="meb.invoice_document"/><t t-else="">$0</t></xpath>
+  </template>
+  <record id="account_move_meb_print" model="ir.ui.view"><field name="name">account.move.meb.print</field><field name="model">account.move</field><field name="inherit_id" ref="account.view_move_form"/><field name="arch" type="xml"><xpath expr="//header" position="inside"><field name="meb_booking_id" invisible="1"/><button name="%(report_invoice)d" type="action" string="Print MEB Invoice" invisible="not meb_booking_id or move_type != 'out_invoice'" groups="meb.group_meb_user"/></xpath></field></record>
+</odoo>

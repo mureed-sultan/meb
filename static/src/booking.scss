@@ -1,0 +1,95 @@
+$meb-bark: #5a3827;
+$meb-sand: #f5e7d5;
+$meb-cream: #f8f1e6;
+.o_meb_portal {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    max-width: 1500px;
+    margin: auto;
+    padding: 1rem;
+    color: #3b2419;
+    background: $meb-cream;
+    .meb_banner { background: repeating-linear-gradient(7deg, #ffffff08 0 2px, transparent 2px 34px), linear-gradient(120deg, #3b2419, #5a3827 65%, #795132); color: #fff8ee; padding: 1.25rem clamp(1rem, 4vw, 2rem); border-radius: 1rem 1rem 0 0; }
+    .meb_banner h1 { color: inherit; font-size: clamp(1.3rem, 3vw, 2rem); margin: 0; }
+    .meb_banner p { color: #f1dfc9; margin: .25rem 0 0; }
+    .meb_website_header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .meb_website_header > *, .meb_fields, .meb_grid { min-width: 0; }
+    .table-responsive { max-width: 100%; }
+    .meb_website_brand { display: flex; align-items: center; gap: .75rem; color: inherit; font-weight: 800; text-decoration: none; }
+    .meb_website_brand img { flex-shrink: 0; width: 50px; height: 50px; padding: 4px; object-fit: contain; border-radius: .6rem; background: #fff8ee; }
+    .meb_website_brand small { display: block; color: #f1dfc9; font-size: .75rem; }
+    .meb_header_button { display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1rem; border: 1px solid #d18a43; border-radius: .6rem; background: #d18a43; color: #24170f; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .meb_header_button:hover { background: #e0a05b; border-color: #e0a05b; color: #24170f; }
+    .meb_fields { background: #fffdf9; border: 1px solid #e6d7c3; padding: 1.25rem; border-radius: 0 0 1rem 1rem; box-shadow: 0 12px 36px #3b241910; }
+    .alert-info, .meb_success { border-color: #e6d7c3; background: #f1e5d3; color: #3b2419; }
+    .form-control, .form-select { border-color: #d9c7af; }
+    .form-control:focus, .form-select:focus { border-color: #d18a43; box-shadow: 0 0 0 .2rem #d18a4330; }
+    .meb_cutting_table {
+        font-size: .85rem;
+        th { background: $meb-bark; color: white; text-align: center; vertical-align: middle; }
+        td { text-align: center; }
+        .meb_entry td { background: $meb-sand; }
+        .meb_length, .meb_width { min-width: 5.8rem; max-width: 8rem; }
+        .meb_qty { min-width: 4.5rem; max-width: 6rem; }
+        .meb_sheet { min-width: 9rem; }
+        .btn { white-space: nowrap; }
+    }
+    .meb_detail_table th { background: #5a3827; color: #fff8ee; white-space: nowrap; }
+    .meb_detail_table td { vertical-align: middle; }
+    .meb_totals { display: flex; flex-wrap: wrap; gap: 2rem; padding: 1rem; background: $meb-sand; border-left: 5px solid $meb-bark; }
+    .btn-primary { border-color: #d18a43; background: #d18a43; color: #24170f; font-weight: 800; }
+    .btn-primary:hover { border-color: #e0a05b; background: #e0a05b; color: #24170f; }
+    .btn-outline-primary { border-color: #5a3827; color: #5a3827; }
+    .btn-outline-primary:hover { border-color: #5a3827; background: #5a3827; color: #fff8ee; }
+    .meb_previews { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .meb_preview { width: 130px; font-size: .8rem; overflow-wrap: anywhere; img { width: 100%; height: 90px; object-fit: contain; } }
+    .meb_honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    [hidden] { display: none !important; }
+    @media (max-width: 991.98px) {
+        padding: .5rem;
+        .meb_website_header { align-items: flex-start; flex-direction: column; }
+        .meb_header_button { align-self: stretch; }
+        .meb_fields { padding: .75rem; }
+        .form-control, .form-select { min-width: 0; min-height: 44px; font-size: 16px; }
+        .btn { min-height: 44px; }
+        .form-check-input { width: 24px; height: 24px; }
+        .meb_cutting_table {
+            display: block; border: 0;
+            thead { display: none; }
+            tbody { display: block; }
+            tr {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-areas:
+                    "number number number number"
+                    "length length width width"
+                    "l1 l2 w1 w2"
+                    "qty qty inches feet"
+                    "sheet sheet sheet sheet"
+                    "action action action action";
+                margin: .75rem 0; padding: .5rem; border: 2px solid #d9e3ed; border-radius: .5rem;
+            }
+            tr.meb_entry { border-color: $meb-bark; background: $meb-sand; }
+            td { display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: left; border: 0; padding: .4rem; }
+            td::before { content: attr(data-label); display: block; font-weight: 600; margin-bottom: .2rem; }
+            td[data-label='S.No'] { grid-area: number; flex-direction: row; align-items: center; gap: .5rem; }
+            td[data-label='S.No']::before { content: 'Piece'; margin: 0; }
+            td[data-label='Length'] { grid-area: length; }
+            td[data-label='Width'] { grid-area: width; }
+            td[data-label='Length E1'] { grid-area: l1; }
+            td[data-label='Length E2'] { grid-area: l2; }
+            td[data-label='Width E1'] { grid-area: w1; }
+            td[data-label='Width E2'] { grid-area: w2; }
+            td[data-label^='Length E'], td[data-label^='Width E'] { align-items: center; text-align: center; font-size: .75rem; }
+            td[data-label^='Length E']::before, td[data-label^='Width E']::before { min-height: 3em; }
+            td[data-label='Qty'] { grid-area: qty; }
+            td[data-label='Edging in'] { grid-area: inches; font-size: .75rem; }
+            td[data-label='Edging ft'] { grid-area: feet; font-size: .75rem; }
+            td[data-label='Sheet'] { grid-area: sheet; }
+            td[data-label='Action'] { grid-area: action; }
+            td[data-label='Action']::before { display: none; }
+            .meb_length, .meb_width, .meb_qty, .meb_sheet { min-width: 0; max-width: none; }
+        }
+        .meb_totals { gap: .5rem; flex-direction: column; }
+    }
+}

@@ -1,0 +1,32 @@
+id,name,model_id,group_id/id,operation,domain
+access_meb_project_user,MEB projects,meb.project,meb.group_meb_user,crud,
+access_meb_project_admin,MEB projects admin,meb.project,meb.group_meb_manager,crud,
+access_meb_contact_register,MEB customer and carpenter registration,res.partner,meb.group_meb_user,cu,"[('partner_share','=',True)]"
+access_meb_contact_register_operator,MEB operator contact registration,res.partner,meb.group_meb_operator,cu,"[('partner_share','=',True)]"
+access_meb_customer_booking_form_user,meb.customer.booking.form user,meb.customer.booking.form,meb.group_meb_user,crud,
+access_meb_customer_booking_form_manager,meb.customer.booking.form manager,meb.customer.booking.form,meb.group_meb_manager,crud,
+access_meb_customer_booking_operator,MEB operator own draft bookings,meb.customer.booking.form,meb.group_meb_operator,cru,"[('user_id', '=', user.id), ('state', '=', 'draft')]"
+access_meb_customer_booking_form_line_user,meb.customer.booking.form.line user,meb.customer.booking.form.line,meb.group_meb_user,crud,
+access_meb_customer_booking_form_line_manager,meb.customer.booking.form.line manager,meb.customer.booking.form.line,meb.group_meb_manager,crud,
+access_meb_customer_booking_form_line_operator,MEB operator own draft cutting rows,meb.customer.booking.form.line,meb.group_meb_operator,crud,"[('booking_id.user_id', '=', user.id), ('booking_id.state', '=', 'draft')]"
+access_meb_booking_sheet_summary_user,meb.booking.sheet.summary user,meb.booking.sheet.summary,meb.group_meb_user,crud,
+access_meb_booking_sheet_summary_manager,meb.booking.sheet.summary manager,meb.booking.sheet.summary,meb.group_meb_manager,crud,
+access_meb_booking_sheet_summary_operator,MEB operator own draft sheet rows,meb.booking.sheet.summary,meb.group_meb_operator,crud,"[('booking_id.user_id', '=', user.id), ('booking_id.state', '=', 'draft')]"
+access_meb_booking_inventory_user,meb.booking.inventory user,meb.booking.inventory,meb.group_meb_user,ru,
+access_meb_booking_inventory_manager,meb.booking.inventory manager,meb.booking.inventory,meb.group_meb_manager,ru,
+access_meb_booking_charge_line_user,meb.booking.charge.line user,meb.booking.charge.line,meb.group_meb_user,crud,
+access_meb_booking_charge_line_manager,meb.booking.charge.line manager,meb.booking.charge.line,meb.group_meb_manager,crud,
+access_meb_booking_charge_line_operator,MEB operator own draft extra charges,meb.booking.charge.line,meb.group_meb_operator,crud,"[('booking_id.user_id', '=', user.id), ('booking_id.state', '=', 'draft')]"
+access_meb_cutting_list_type_user,meb.cutting.list.type user,meb.cutting.list.type,meb.group_meb_user,r,
+access_meb_cutting_list_type_manager,meb.cutting.list.type manager,meb.cutting.list.type,meb.group_meb_manager,crud,
+access_meb_cutting_list_type_operator,MEB operator cutting list types,meb.cutting.list.type,meb.group_meb_operator,r,
+access_meb_advance_user,meb.advance user,meb.advance,meb.group_meb_user,crud,
+access_meb_advance_manager,meb.advance manager,meb.advance,meb.group_meb_manager,crud,
+access_meb_cancel_user,meb.cancel user,meb.cancel,meb.group_meb_user,r,
+access_meb_cancel_manager,meb.cancel manager,meb.cancel,meb.group_meb_manager,crud,
+access_meb_rate_limit_user,meb.rate.limit user,meb.rate.limit,meb.group_meb_user,r,
+access_meb_rate_limit_manager,meb.rate.limit manager,meb.rate.limit,meb.group_meb_manager,crud,
+access_meb_settings_user,meb.settings user,meb.settings,meb.group_meb_user,r,
+access_meb_settings_manager,meb.settings manager,meb.settings,meb.group_meb_manager,crud,
+access_meb_customer_ledger,meb.customer.ledger,meb.customer.ledger,meb.group_meb_user,crud,
+access_meb_carpenter_login,meb.carpenter.login,meb.carpenter.login,meb.group_meb_manager,crud,

@@ -1,0 +1,19 @@
+<templates xml:space="preserve">
+  <t t-name="meb.ProjectPicker">
+    <button type="button" class="btn btn-outline-primary meb_check_projects"
+            t-att-disabled="!this.props.record.data.carpenter_id || !this.props.record.data.partner_id"
+            t-on-click="this.checkProjects">
+      <i class="fa fa-folder-open-o me-1" aria-hidden="true"/> Check Existing Booking
+    </button>
+    <small class="d-block text-muted mt-1">Continue the same booking and add Job 2, Job 3 and later work inside it.</small>
+  </t>
+  <t t-name="meb.ProjectPickerDialog" t-inherit="web.SelectCreateDialog" t-inherit-mode="primary">
+    <xpath expr="//button[contains(@class, 'o_select_button')]" position="replace">
+      <button t-if="!this.uiService.isSmall" class="btn btn-primary o_select_button" t-att-disabled="this.state.resIds.length !== 1"
+              data-hotkey="v" t-on-click="() => this.select(this.state.resIds)">Continue</button>
+    </xpath>
+    <xpath expr="//button[contains(@class, 'o_form_button_cancel')]" position="replace">
+      <button class="btn btn-secondary o_form_button_cancel" t-on-click="() => this.props.close()">Keep New Booking</button>
+    </xpath>
+  </t>
+</templates>

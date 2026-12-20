@@ -1,0 +1,143 @@
+<odoo>
+  <record id="view_booking_dashboard_search" model="ir.ui.view">
+    <field name="name">meb.booking.dashboard.search</field>
+    <field name="model">meb.customer.booking.form</field>
+    <field name="arch" type="xml">
+      <search string="MEB Dashboard">
+        <field name="name" string="Booking Number"/>
+        <field name="job_detail"/>
+        <field name="carpenter_id"/>
+        <field name="partner_id" string="Customer"/>
+        <field name="project_id"/>
+        <filter name="with_due" string="Has Due" domain="[('dashboard_balance', '&gt;', 0)]"/>
+        <filter name="work_pending" string="Work Pending" domain="[('work_done', '=', False), ('state', 'not in', ['draft', 'cancel'])]"/>
+        <filter name="work_complete" string="Work Completed" domain="[('work_done', '=', True)]"/>
+        <filter name="inventory_on_hand" string="Sheets in Inventory" domain="[('dashboard_inventory_qty', '&gt;', 0)]"/>
+        <separator/>
+        <filter name="group_carpenter" string="Carpenter" context="{'group_by': 'carpenter_id'}"/>
+        <filter name="group_work" string="Work Status" context="{'group_by': 'work_done'}"/>
+        <filter name="group_state" string="Order Status" context="{'group_by': 'state'}"/>
+        <filter name="group_date" string="Order Month" context="{'group_by': 'order_date:month'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="view_booking_dashboard_kanban" model="ir.ui.view">
+    <field name="name">meb.booking.dashboard.kanban</field>
+    <field name="model">meb.customer.booking.form</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="state" quick_create="false">
+        <field name="order_name"/><field name="job_number"/><field name="is_job"/>
+        <field name="partner_id"/><field name="carpenter_id"/><field name="job_detail"/>
+        <field name="order_date"/><field name="state"/><field name="work_done"/>
+        <field name="dashboard_due"/><field name="dashboard_received"/><field name="dashboard_balance"/><field name="dashboard_inventory_qty"/>
+        <field name="dashboard_inventory_summary"/><field name="currency_id"/>
+        <templates><t t-name="card">
+          <div class="d-flex justify-content-between align-items-start">
+            <strong><field name="order_name"/></strong>
+            <field name="state" widget="badge"/>
+          </div>
+          <div t-if="record.is_job.raw_value" class="text-muted">Job <field name="job_number"/></div>
+          <div class="mt-2"><field name="partner_id"/></div>
+          <div><span class="text-muted">Carpenter:</span> <field name="carpenter_id"/></div>
+          <div t-if="record.job_detail.raw_value"><span class="text-muted">Work:</span> <field name="job_detail"/></div>
+          <div class="d-flex justify-content-between mt-2">
+            <span>Job Total</span><field name="dashboard_due" widget="monetary"/>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>Paid</span><field name="dashboard_received" widget="monetary"/>
+          </div>
+          <div class="d-flex justify-content-between mt-2">
+            <span>Balance Due</span><strong><field name="dashboard_balance" widget="monetary"/></strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>Work</span><field name="work_done" widget="boolean"/>
+          </div>
+          <div class="mt-1"><span>Sheets in Inventory: </span><field name="dashboard_inventory_qty"/></div>
+          <small t-if="record.dashboard_inventory_summary.raw_value" class="text-muted"><field name="dashboard_inventory_summary"/></small>
+        </t></templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_booking_dashboard_list" model="ir.ui.view">
+    <field name="name">meb.booking.dashboard.list</field>
+    <field name="model">meb.customer.booking.form</field>
+    <field name="arch" type="xml">
+      <list string="MEB Dashboard" create="0" decoration-muted="state == 'cancel'" decoration-success="work_done">
+        <field name="order_name" string="Order"/>
+        <field name="job_number" string="Job" optional="show"/>
+        <field name="order_date"/>
+        <field name="partner_id" string="Customer"/>
+        <field name="carpenter_id"/>
+        <field name="job_detail" string="Work"/>
+        <field name="state" widget="badge"/>
+        <field name="work_done" string="Work Complete"/>
+        <field name="dashboard_due" string="Job Total" sum="Job Total"/>
+        <field name="dashboard_received" string="Paid" sum="Paid"/>
+        <field name="dashboard_balance" string="Balance Due" sum="Balance Due"/>
+        <field name="dashboard_inventory_qty" string="Sheets in Inventory" sum="Sheets in Inventory"/>
+        <field name="dashboard_inventory_summary" string="Sheet Details" optional="show"/>
+        <field name="currency_id" column_invisible="True"/>
+        <field name="project_id" column_invisible="True"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_booking_dashboard_pivot" model="ir.ui.view">
+    <field name="name">meb.booking.dashboard.pivot</field>
+    <field name="model">meb.customer.booking.form</field>
+    <field name="arch" type="xml">
+      <pivot string="Carpenter Dues, Work and Inventory">
+        <field name="carpenter_id" type="row"/>
+        <field name="name" type="row" string="Booking / Job"/>
+        <field name="order_date" interval="month" type="col"/>
+        <field name="dashboard_balance" type="measure" string="Balance Due"/>
+        <field name="dashboard_received" type="measure" string="Paid"/>
+        <field name="dashboard_inventory_qty" type="measure" string="Sheets in Inventory"/>
+        <field name="total_panels" type="measure" string="Panels"/>
+      </pivot>
+    </field>
+  </record>
+
+  <record id="view_booking_dashboard_graph" model="ir.ui.view">
+    <field name="name">meb.booking.dashboard.graph</field>
+    <field name="model">meb.customer.booking.form</field>
+    <field name="arch" type="xml">
+      <graph string="Balance Due by Carpenter" type="bar">
+        <field name="carpenter_id"/>
+        <field name="dashboard_balance" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="action_meb_dashboard" model="ir.actions.act_window">
+    <field name="name">MEB Dashboard</field>
+    <field name="res_model">meb.customer.booking.form</field>
+    <field name="view_mode">kanban,list,pivot,graph,form</field>
+    <field name="search_view_id" ref="view_booking_dashboard_search"/>
+    <field name="domain">['|', ('state', '!=', 'cancel'), ('dashboard_inventory_qty', '&gt;', 0)]</field>
+    <field name="group_ids" eval="[(4, ref('meb.group_meb_manager'))]"/>
+  </record>
+  <record id="action_meb_dashboard_kanban" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/><field name="view_mode">kanban</field>
+    <field name="view_id" ref="view_booking_dashboard_kanban"/><field name="act_window_id" ref="action_meb_dashboard"/>
+  </record>
+  <record id="action_meb_dashboard_list" model="ir.actions.act_window.view">
+    <field name="sequence" eval="2"/><field name="view_mode">list</field>
+    <field name="view_id" ref="view_booking_dashboard_list"/><field name="act_window_id" ref="action_meb_dashboard"/>
+  </record>
+  <record id="action_meb_dashboard_pivot" model="ir.actions.act_window.view">
+    <field name="sequence" eval="3"/><field name="view_mode">pivot</field>
+    <field name="view_id" ref="view_booking_dashboard_pivot"/><field name="act_window_id" ref="action_meb_dashboard"/>
+  </record>
+  <record id="action_meb_dashboard_graph" model="ir.actions.act_window.view">
+    <field name="sequence" eval="4"/><field name="view_mode">graph</field>
+    <field name="view_id" ref="view_booking_dashboard_graph"/><field name="act_window_id" ref="action_meb_dashboard"/>
+  </record>
+  <record id="action_meb_dashboard_form" model="ir.actions.act_window.view">
+    <field name="sequence" eval="5"/><field name="view_mode">form</field>
+    <field name="view_id" ref="view_booking_form"/>
+    <field name="act_window_id" ref="action_meb_dashboard"/>
+  </record>
+</odoo>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="meb.CuttingPlan">
+    <div class="o_meb_cutting_plan">
+      <p t-if="!this.plans.length" class="text-muted">Add a sheet type, piece dimensions and quantity to see the cutting layout.</p>
+      <div t-if="this.plans.length" class="table-responsive mb-3">
+        <table class="table table-sm meb_sheet_requirements">
+          <thead><tr><th>Sheet type</th><th>Sheet size</th><th>Sheets required</th><th>Pieces</th></tr></thead>
+          <tbody><tr t-foreach="this.plans" t-as="plan" t-key="plan.product_id">
+            <td t-out="plan.name"/><td><t t-out="this.dimension(plan.length_mm)"/> x <t t-out="this.dimension(plan.width_mm)"/></td>
+            <td><t t-if="plan.missing_dimensions || plan.too_large">Review configuration</t><t t-else="" t-out="plan.sheet_count"/></td><td t-out="plan.piece_count"/>
+          </tr></tbody>
+        </table>
+      </div>
+      <t t-foreach="this.plans" t-as="plan" t-key="plan.product_id">
+        <p t-if="plan.missing_dimensions" class="alert alert-warning"><strong t-out="plan.name"/>: Enter the sheet length and width in Sheet Types to draw and print the layout.</p>
+        <p t-elif="plan.too_large" class="alert alert-warning"><strong t-out="plan.name"/>: A cutting layout supports up to 2,000 pieces per sheet type. Split this job into smaller jobs to draw and print every piece.</p>
+        <p t-elif="plan.unplaced.length" class="alert alert-danger"><strong t-out="plan.name"/>: These pieces cannot fit this sheet. Check the sheet size and grain direction before printing:
+          <span t-foreach="plan.unplaced" t-as="piece" t-key="piece_index"> <t t-out="piece.label"/> (x<t t-out="piece.qty"/>); </span>
+        </p>
+      </t>
+      <Notebook t-if="this.pages.length" pages="this.pages" className="'meb_sheet_tabs'"/>
+      <p t-if="this.plans.length" class="text-muted small">All measurements are in mm. Hatched areas are offcuts; pink gaps are saw loss. Double lines mark edging. Check sheet size, grain direction and saw cut width before cutting.</p>
+    </div>
+  </t>
+  <t t-name="meb.CuttingSheet">
+    <div class="border rounded p-3 my-2">
+      <h5><t t-out="this.props.plan.name"/> - Sheet <t t-out="this.props.number"/> of <t t-out="this.props.plan.sheet_count"/></h5>
+      <p><strong><t t-out="this.dimension(this.props.plan.length_mm)"/> x <t t-out="this.dimension(this.props.plan.width_mm)"/></strong> | <t t-out="this.props.board.pieces.length"/> pieces | Saw cut: <t t-out="this.dimension(this.props.plan.kerf_mm)"/></p>
+      <img class="meb_sheet_diagram" t-att-src="this.props.board.diagram" style="display:block;width:100%;max-width:1000px;" t-att-alt="'Sheet ' + this.props.number + ': ' + this.dimension(this.props.plan.length_mm) + ' x ' + this.dimension(this.props.plan.width_mm)"/>
+      <details class="meb_sheet_sections small border rounded p-2 my-2">
+        <summary><strong>Side sections in mm - top/bottom read left to right; left/right read top to bottom</strong></summary>
+        <p t-foreach="this.props.board.sections" t-as="section" t-key="section.side" class="mb-1">
+          <strong><t t-out="section.side"/>: </strong><t t-foreach="section.segments" t-as="segment" t-key="segment_index"><t t-if="segment_index"> + </t><t t-out="segment.label"/>: <t t-out="this.dimension(segment.length_mm)"/></t>
+        </p>
+      </details>
+      <details class="mt-3"><summary>Offcut dimensions in mm</summary>
+        <ul><li t-foreach="this.props.board.leftovers" t-as="offcut" t-key="offcut_index"><t t-out="this.dimension(offcut.length)"/> x <t t-out="this.dimension(offcut.width)"/></li></ul>
+      </details>
+    </div>
+  </t>
+</templates>

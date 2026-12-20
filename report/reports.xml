@@ -1,0 +1,74 @@
+<odoo>
+  <record id="paperformat_meb" model="report.paperformat"><field name="name">MEB A4</field><field name="format">A4</field><field name="orientation">Portrait</field><field name="margin_top">38</field><field name="margin_bottom">20</field><field name="margin_left">12</field><field name="margin_right">12</field><field name="header_line" eval="False"/><field name="header_spacing">28</field><field name="dpi">90</field></record>
+  <record id="paperformat_meb_bill" model="report.paperformat"><field name="name">MEB Customer Bill</field><field name="format">Legal</field><field name="orientation">Portrait</field><field name="margin_top">4</field><field name="margin_bottom">8</field><field name="margin_left">9</field><field name="margin_right">9</field><field name="header_spacing">0</field><field name="dpi">96</field></record>
+  <record id="paperformat_meb_ledger" model="report.paperformat"><field name="name">MEB Customer Ledger A4</field><field name="format">A4</field><field name="orientation">Portrait</field><field name="margin_top">53</field><field name="margin_bottom">10</field><field name="margin_left">6</field><field name="margin_right">6</field><field name="header_spacing">2</field><field name="dpi">96</field></record>
+  <record id="report_customer_ledger" model="ir.actions.report"><field name="name">MEB Customer Ledger</field><field name="model">res.partner</field><field name="report_type">qweb-pdf-wkhtmltopdf</field><field name="report_name">meb.customer_ledger_document</field><field name="binding_model_id" ref="base.model_res_partner"/><field name="paperformat_id" ref="paperformat_meb_ledger"/><field name="group_ids" eval="[(4, ref('group_meb_user'))]"/><field name="print_report_name">'Customer Ledger - %s' % object.name</field></record>
+  <record id="report_invoice" model="ir.actions.report"><field name="name">MEB Invoice</field><field name="model">account.move</field><field name="report_type">qweb-pdf-wkhtmltopdf</field><field name="report_name">meb.invoice_report</field><field name="is_invoice_report" eval="True"/><field name="domain">[('meb_booking_id', '!=', False), ('move_type', '=', 'out_invoice')]</field><field name="paperformat_id" ref="paperformat_meb_bill"/><field name="group_ids" eval="[(4, ref('group_meb_user'))]"/><field name="print_report_name">'Invoice - %s' % object.name.replace('/', '-')</field></record>
+  <record id="paperformat_meb_workshop" model="report.paperformat"><field name="name">MEB Workshop A4</field><field name="format">A4</field><field name="orientation">Portrait</field><field name="margin_top">8</field><field name="margin_bottom">8</field><field name="margin_left">8</field><field name="margin_right">8</field><field name="header_spacing">0</field><field name="dpi">96</field></record>
+  <record id="report_cutlist" model="ir.actions.report"><field name="name">Workshop Cutting List</field><field name="model">meb.customer.booking.form</field><field name="report_type">qweb-pdf-wkhtmltopdf</field><field name="report_name">meb.cutlist_document</field><field name="binding_model_id" ref="model_meb_customer_booking_form"/><field name="paperformat_id" ref="paperformat_meb_workshop"/><field name="group_ids" eval="[(4, ref('group_meb_user'))]"/><field name="print_report_name">'Cutlist - %s' % object.name.replace('/', '-')</field></record>
+  <record id="report_booking" model="ir.actions.report"><field name="name">Booking Receipt - All Jobs</field><field name="model">meb.customer.booking.form</field><field name="report_type">qweb-pdf-wkhtmltopdf</field><field name="report_name">meb.booking_all_document</field><field name="binding_model_id" ref="model_meb_customer_booking_form"/><field name="paperformat_id" ref="paperformat_meb_bill"/><field name="group_ids" eval="[(4, ref('group_meb_user'))]"/><field name="print_report_name">'All Jobs Receipt - %s' % object.order_name.replace('/', '-')</field></record>
+  <record id="report_job_receipt" model="ir.actions.report"><field name="name">Booking Receipt - Selected Job</field><field name="model">meb.customer.booking.form</field><field name="report_type">qweb-pdf-wkhtmltopdf</field><field name="report_name">meb.booking_document</field><field name="binding_model_id" ref="model_meb_customer_booking_form"/><field name="paperformat_id" ref="paperformat_meb_bill"/><field name="group_ids" eval="[(4, ref('group_meb_user'))]"/><field name="print_report_name">'Job %s Receipt - %s' % (object.job_number, object.order_name.replace('/', '-'))</field></record>
+  <record id="report_customer_statement" model="ir.actions.report">
+    <field name="name">MEB Customer Statement</field><field name="model">res.partner</field><field name="report_type">qweb-pdf-wkhtmltopdf</field>
+    <field name="report_name">meb.customer_statement_document</field><field name="binding_model_id" ref="base.model_res_partner"/>
+    <field name="paperformat_id" ref="paperformat_meb"/><field name="group_ids" eval="[(4, ref('group_meb_user'))]"/>
+    <field name="print_report_name">'Customer Statement - %s' % object.name</field>
+  </record>
+  <template id="customer_statement_document">
+  <t t-set="data_report_margin_top" t-value="10"/><t t-set="data_report_header_spacing" t-value="0"/>
+  <t t-call="web.html_container"><t t-foreach="docs" t-as="o">
+    <t t-set="bookings" t-value="ledger_bookings.filtered(lambda b: o in (b.partner_id | b.carpenter_id | b.billing_partner_id)) if ledger_bookings is not None else (o.meb_customer_booking_ids | o.meb_carpenter_booking_ids | o.meb_billed_booking_ids).filtered(lambda b: b.state not in ('draft', 'cancel'))"/>
+    <t t-set="statement_companies" t-value="bookings.company_id or company or res_company"/>
+    <t t-foreach="statement_companies" t-as="company"><t t-call="web.basic_layout">
+      <t t-set="jobs" t-value="bookings.filtered(lambda b: b.company_id == company).sorted(lambda b: (b.order_date, b.id))"/>
+      <t t-set="owed_jobs" t-value="jobs.filtered(lambda b: b.billing_partner_id == o)"/>
+      <div class="page meb_account_statement" style="font-size:11px;color:#111">
+        <style>
+          .meb_account_statement table { width:100%;border-collapse:collapse;table-layout:fixed; }
+          .meb_account_statement th,.meb_account_statement td { padding:6px;border:1px solid #bbb;vertical-align:top;word-wrap:break-word; }
+          .meb_account_statement th { background:#eee;font-weight:bold; }
+          .meb_account_statement thead { display:table-header-group; }
+          .meb_account_statement tr { page-break-inside:avoid; }
+          .meb_account_statement .num { text-align:right; }
+          .meb_account_statement small { font-size:9px; }
+          .meb_account_statement .account_totals { margin:12px 0;page-break-inside:avoid; }
+          .meb_account_statement .account_totals strong { display:block;margin-top:6px;font-size:15px; }
+        </style>
+        <table style="margin-bottom:12px"><tr><td style="width:76%;border:0"><t t-call="meb.company_print_details"/></td><td style="text-align:right;border:0"><t t-call="meb.report_logo"/></td></tr></table>
+        <h2 style="font-size:20px;margin:10px 0">CUSTOMER / CARPENTER LEDGER</h2>
+        <h3 style="font-size:16px;margin:8px 0" t-field="o.name"/>
+        <p>Account: <span t-field="o.ref"/> | Phone: <span t-field="o.phone"/> | Currency: <span t-field="company.currency_id.name"/></p>
+        <p t-if="ledger_bookings is not None">Order dates: <span t-out="date_from" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/> to <span t-out="date_to" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/>. Balances and receipts below are current.</p>
+        <table class="account_totals"><tr>
+          <td>Total Work Billed<strong t-out="sum(jobs.mapped('amount_due'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/></td>
+          <td>Paid / Settled<strong t-out="sum(jobs.mapped('amount_received'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/></td>
+          <td>Work Balance<strong t-out="sum(jobs.mapped('amount_balance'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/></td>
+          <td style="background:#eee">This Account Owes<strong t-out="sum(owed_jobs.mapped('amount_balance'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/></td>
+        </tr></table>
+        <p>Amounts are owed by the contact named under <strong>Billed To</strong>. Work billed to other contacts: <strong t-out="sum((jobs - owed_jobs).mapped('amount_balance'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/> outstanding.</p>
+        <h3 style="font-size:15px">Bookings and Jobs</h3>
+        <table class="statement_jobs"><colgroup><col style="width:20%"/><col style="width:23%"/><col style="width:24%"/><col style="width:11%"/><col style="width:11%"/><col style="width:11%"/></colgroup>
+          <thead><tr><th>Booking / Job / Date</th><th>Work</th><th>Customer / Carpenter / Billed To</th><th class="num">Total</th><th class="num">Settled</th><th class="num">Due</th></tr></thead>
+          <tbody>
+            <tr t-if="not jobs"><td colspan="6">No confirmed jobs for this contact in the selected order-date range.</td></tr>
+            <tr t-foreach="jobs" t-as="job">
+              <td><strong t-field="job.order_name"/><br/>Job <span t-field="job.job_number"/><br/><span t-field="job.order_date" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/></td>
+              <td><span t-out="job.job_detail or job.cutting_list_type_id.name"/><br/><small>Pieces: <span t-field="job.total_panels"/> | Sheets: <span t-field="job.sheet_qty_total"/><br/><t t-if="job.work_done">Work completed</t><t t-else="">Work pending</t></small></td>
+              <td><span t-out="job.partner_id.name or job.customer_name"/><br/>Carpenter: <span t-field="job.carpenter_id.name"/><br/><strong>Billed To: <span t-field="job.billing_partner_id.name"/></strong></td>
+              <td class="num"><span t-field="job.amount_due"/></td><td class="num"><span t-field="job.amount_received"/></td><td class="num"><span t-field="job.amount_balance"/></td>
+            </tr>
+          </tbody><tfoot><tr><th colspan="3">Work Totals</th><th class="num" t-out="sum(jobs.mapped('amount_due'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/><th class="num" t-out="sum(jobs.mapped('amount_received'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/><th class="num" t-out="sum(jobs.mapped('amount_balance'))" t-options="{'widget':'monetary','display_currency':company.currency_id}"/></tr></tfoot>
+        </table>
+        <t t-if="user.has_group('account.group_account_invoice') or user.has_group('account.group_account_readonly')">
+          <t t-set="payments" t-value="jobs.payment_ids.filtered(lambda p: p.move_id.state == 'posted' and p.state in ('paid','reconciled')).sorted(lambda p: (p.date, p.id))"/>
+          <h3 style="font-size:15px;margin-top:16px">Booking payments</h3>
+          <table class="statement_payments"><thead><tr><th>Date</th><th>Receipt</th><th>Booking / Job</th><th>Paid By</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>
+            <tr t-if="not payments"><td colspan="6">No posted booking payments for these jobs.</td></tr>
+            <tr t-foreach="payments" t-as="payment"><td><span t-field="payment.date" t-options="{'widget':'date','format':'d-MMM-yyyy'}"/></td><td><span t-field="payment.name"/></td><td><span t-field="payment.meb_booking_id.order_name"/><br/>Job <span t-field="payment.meb_booking_id.job_number"/></td><td><span t-field="payment.meb_paid_by_id.name"/></td><td><span t-field="payment.journal_id.name"/></td><td class="num"><span t-field="payment.amount"/></td></tr>
+          </tbody></table>
+        </t>
+        <p style="font-size:9px;margin-top:12px">Draft and cancelled jobs are excluded. Posted invoice totals include taxes; uninvoiced totals exclude taxes. Paid / settled includes invoice payments, credits and write-offs. The receipt table lists payments recorded through MEB.</p>
+      </div>
+    </t></t>
+  </t></t>
+</template></odoo>

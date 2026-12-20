@@ -1,0 +1,75 @@
+<odoo>
+  <template id="booking_form_page" name="MEB Public Booking">
+    <t t-call="website.layout"><t t-set="additional_title">MEB Online Cutting List</t><div id="wrap" t-att-class="'o_meb_portal o_meb_carpenter_booking' if carpenter_portal else 'o_meb_portal'">
+      <header t-if="carpenter_portal" class="meb_website_header meb_banner meb_carpenter_booking_header"><a class="meb_website_brand" href="/meb/carpenter"><img src="/meb/static/description/report_logo.png" alt="MEB logo"/><span>MEB Workshop</span></a><div><h1>New Carpenter Order</h1><p>Logged in as <strong t-out="carpenter.name"/>. Enter the customer / project name, address and cutting sizes.</p></div><a class="meb_header_button" href="/meb/carpenter">Back to Dashboard</a></header>
+      <header t-else="" class="meb_website_header meb_banner"><a class="meb_website_brand" href="/meb/booking"><img src="/meb/static/description/report_logo.png" alt="MEB logo"/><span>Mardan Edge Banding<small>&amp; CNC Carving</small></span></a><div><h1>Online Cutting List</h1><p>Enter sizes, choose sheets and submit for review.</p></div><a href="/meb/carpenter/login" class="meb_header_button">Carpenter Login</a></header>
+      <form class="o_meb_booking_form" t-att-action="submit_action" method="post" enctype="multipart/form-data" t-att-data-options="options_json">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="submission_nonce" t-att-value="nonce"/><input t-if="project" type="hidden" name="project_id" t-att-value="project.id"/>
+        <p t-if="project" class="alert alert-info">Adding a new job to <strong t-out="project.name"/> — <t t-out="project.title"/>. This job will stay separate in the cutting list and order history.</p>
+        <div class="meb_honeypot" aria-hidden="true"><label>Website<input name="website_url" tabindex="-1" autocomplete="off"/></label></div>
+        <div class="alert alert-danger meb_form_error mt-3" hidden="hidden" role="alert"/>
+        <div class="meb_fields"><div class="row g-3 mb-4">
+          <div class="col-md-4"><label for="meb_name" class="form-label"><t t-if="carpenter_portal">Customer / Project Name</t><t t-else="">Customer name</t></label><input id="meb_name" name="customer_name" class="form-control" required="required" maxlength="150" autocomplete="name" t-att-value="initial.get('customer_name', '')" t-att-readonly="bool(project)"/></div>
+          <div class="col-md-8"><label for="meb_address" class="form-label">Customer address</label><input id="meb_address" name="customer_address" class="form-control" maxlength="500" autocomplete="street-address" t-att-value="initial.get('customer_address', '')" t-att-readonly="bool(project and initial.get('customer_address'))" t-att-required="carpenter_portal"/></div>
+          <div class="col-md-4"><label for="meb_unit" class="form-label">Size in</label><select id="meb_unit" name="size_unit" class="form-select"><option value="inch" t-att-selected="initial.get('size_unit', 'inch') == 'inch'">Inches</option><option value="mm" t-att-selected="initial.get('size_unit') == 'mm'">Millimetres</option><option value="cm" t-att-selected="initial.get('size_unit') == 'cm'">CM (Centimetres)</option></select></div>
+          <div class="col-md-4"><label for="meb_type" class="form-label">Cutting list for</label><select id="meb_type" name="cutting_list_type_id" class="form-select" required="required"><option value="">Choose cutting list type</option><t t-foreach="options['types']" t-as="item"><option t-att-value="item['id']" t-att-selected="item['id'] == initial.get('cutting_list_type_id')" t-out="item['name']"/></t></select></div>
+          <div class="col-md-4"><label for="meb_date" class="form-label">Order date</label><input id="meb_date" type="date" name="order_date" class="form-control" t-att-value="today" required="required"/></div>
+          <div t-if="not carpenter_portal" class="col-md-6"><label for="meb_phone" class="form-label">Cell number</label><input id="meb_phone" name="customer_phone" type="tel" class="form-control" placeholder="03001234567" required="required" maxlength="40" autocomplete="tel" t-att-value="initial.get('customer_phone', '')" t-att-readonly="bool(project and initial.get('customer_phone'))"/></div>
+          
+          <div class="col-12"><label for="meb_upload" class="form-label">Upload images or PDF of sizes</label><input id="meb_upload" type="file" name="attachments" class="form-control" multiple="multiple" accept="image/jpeg,image/png,image/webp,application/pdf"/><p class="form-text">Up to five files. <t t-out="company.meb_portal_max_upload_mb"/> MB per file.</p><div class="meb_previews"/></div>
+        </div>
+        <p class="small text-muted d-none d-lg-block">Keyboard: Tab / Shift+Tab to move, Space to toggle edges, Enter to advance through a cutting row; Enter on quantity adds it. Alt+N goes to a new cutting row. Ctrl+Enter submits the booking.</p>
+        <div class="meb_grid_mount"><p>Loading cutting list…</p></div>
+        <noscript><p class="alert alert-warning">Enable JavaScript to enter and submit your cutting list.</p></noscript>
+        <div class="mt-4"><label for="meb_note" class="form-label">Remarks</label><textarea id="meb_note" name="note" class="form-control" rows="3" maxlength="5000"/></div>
+        <p class="text-muted mt-3">Check your sizes before submitting. Your submission will be reviewed by the workshop before it is confirmed.</p>
+        <button type="submit" class="btn btn-primary btn-lg meb_submit mt-3">Submit Booking</button>
+        <p class="meb_submit_status small text-muted mt-2" hidden="hidden" role="status">Saving your booking and cutting list…</p>
+        </div>
+        <section class="meb_success alert alert-success mt-4" hidden="hidden" role="status"><h2>Booking received</h2><p>Your booking number is <strong class="meb_booking_number"/>. The workshop will review your cutting list.</p><a class="btn btn-primary meb_view_link" href="#">View booking</a><p class="mt-3 mb-0">Keep this private link. Anyone with the link can view this cutting list.</p></section>
+      </form>
+    </div></t>
+  </template>
+  <template id="carpenter_login_page" name="MEB Carpenter Login">
+    <t t-call="website.layout"><div id="wrap" class="o_meb_carpenter_login"><main class="meb_login_shell"><section class="meb_login_story"><img src="/meb/static/description/report_logo.png" alt="MEB workshop logo"/><span class="meb_wood_kicker">Mardan Edge Banding &amp; CNC Carving</span><h1>Your workshop work, all in one place.</h1><p>Sign in to follow your orders, jobs and workshop progress.</p><div class="meb_wood_lines" aria-hidden="true"/></section><section class="meb_login_card"><span class="meb_wood_kicker">Carpenter area</span><h2>Welcome back</h2><p>Use the username and password provided by the workshop.</p><div t-if="error" class="alert alert-danger" role="alert" t-out="error"/><form action="/meb/carpenter/login" method="post"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><div class="mb-3"><label for="meb_carpenter_login" class="form-label">Username</label><input id="meb_carpenter_login" name="login" class="form-control form-control-lg" autocomplete="username" required="required" t-att-value="login or ''"/></div><div class="mb-4"><label for="meb_carpenter_password" class="form-label">Password</label><input id="meb_carpenter_password" name="password" type="password" class="form-control form-control-lg" autocomplete="current-password" required="required"/></div><button type="submit" class="btn btn-lg w-100 meb_wood_button">Sign in</button></form><a class="meb_back_link" href="/meb/booking">Back to online booking</a></section></main></div></t>
+  </template>
+  <template id="carpenter_dashboard" name="MEB Carpenter Orders">
+    <t t-call="website.layout">
+      <div id="wrap" class="o_meb_carpenter_portal">
+        <header class="meb_carpenter_header">
+          <a href="/meb/carpenter" class="meb_carpenter_brand"><img src="/meb/static/description/report_logo.png" alt="MEB logo"/><span>MEB Carpenter Area</span></a>
+          <nav><a href="/meb/carpenter" class="meb_nav_active">My Orders</a><a href="/meb/carpenter/booking" class="btn meb_wood_button">+ New Order</a>
+            <form action="/meb/carpenter/logout" method="post"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button type="submit" class="btn meb_logout">Log out</button></form>
+          </nav>
+        </header>
+        <main class="meb_carpenter_content">
+          <div class="meb_orders_intro"><div><span class="meb_wood_kicker">Carpenter dashboard</span><h1>Hello, <t t-out="carpenter.name"/></h1><p>Check your order status and open jobs below.</p></div><a href="/meb/carpenter/booking" class="btn meb_wood_button">Start a new order</a></div>
+          <form action="/meb/carpenter" method="get" class="meb_order_filters">
+            <div><label for="meb_order_search">Find customer / project</label><input id="meb_order_search" type="search" name="q" class="form-control" placeholder="Customer / Project Name" t-att-value="search_term"/></div>
+            <div><label for="meb_order_status">Order status</label><select id="meb_order_status" name="status" class="form-select"><option value="all" t-att-selected="status_filter == 'all'">All orders</option><option value="pending" t-att-selected="status_filter == 'pending'">Pending</option><option value="in_progress" t-att-selected="status_filter == 'in_progress'">In Progress</option><option value="completed" t-att-selected="status_filter == 'completed'">Completed</option><option value="cancelled" t-att-selected="status_filter == 'cancelled'">Cancelled</option></select></div>
+            <button type="submit" class="btn meb_wood_button">Search orders</button>
+          </form>
+          <div t-if="not orders" class="meb_empty_orders"><h2>No orders found</h2><p>Try another customer / project name or start a new order.</p><a href="/meb/carpenter/booking" class="btn meb_wood_button">Create a new order</a></div>
+          <p class="meb_no_matches" hidden="hidden" role="status">No orders match these filters.</p>
+          <section t-foreach="orders" t-as="order" t-key="order['id']" class="meb_order_card" t-att-data-customer="order['customer'].lower()" t-att-data-status="order['filter_status']">
+            <div class="meb_order_heading"><div><span class="meb_wood_kicker"><t t-out="order['name']"/></span><h2 t-out="order['title']"/><p class="mb-0">Customer / Project: <t t-out="order['customer']"/> · Date: <t t-out="order['date']"/></p></div><div><span class="meb_status_badge" t-out="order['status']"/><a t-if="order['continue_url']" t-att-href="order['continue_url']" class="btn meb_wood_button ms-2">Add Job</a></div></div>
+            <div class="meb_job_rows"><article t-foreach="order['jobs']" t-as="job" t-key="job['id']" class="meb_job_row"><div><strong t-out="job['name']"/><span t-out="job['detail']"/><small><t t-out="job['pieces']"/> pieces</small></div><span class="meb_status_badge" t-out="job['status']"/><a t-att-href="job['url']">View job <span aria-hidden="true">→</span></a></article></div>
+          </section>
+          <nav t-if="has_prev or has_next" class="meb_order_pager" aria-label="Order pages"><a t-if="has_prev" t-att-href="previous_url" class="btn btn-outline-secondary">Previous</a><a t-if="has_next" t-att-href="next_url" class="btn btn-outline-secondary">Older orders</a></nav>
+        </main>
+      </div>
+    </t>
+  </template>
+  <record id="website_menu_carpenter_login" model="website.menu"><field name="name">Carpenter Login</field><field name="url">/meb/carpenter/login</field><field name="parent_id" ref="website.main_menu"/><field name="sequence">75</field></record>
+  <template id="booking_view" name="MEB Booking Confirmation">
+    <t t-call="website.layout"><div id="wrap" class="o_meb_portal"><header class="meb_website_header meb_banner"><a class="meb_website_brand" href="/meb/booking"><img src="/meb/static/description/report_logo.png" alt="MEB logo"/><span>Mardan Edge Banding<small>&amp; CNC Carving</small></span></a><div><h1>Booking <span t-field="booking.name"/></h1><p>Received and saved · Read-only cutting list</p></div><a href="/meb/booking" class="meb_header_button">New Booking</a></header>
+      <div class="meb_fields"><div class="row"><div class="col-md-6"><h2 class="h4" t-field="booking.customer_name"/><p t-field="booking.customer_address"/><p t-field="booking.customer_phone"/></div><div class="col-md-6"><p>Order date: <span t-field="booking.order_date"/></p><p>Cutting list for: <span t-field="booking.cutting_list_type_id.name"/></p></div></div>
+      <a class="btn btn-primary meb_submit mb-3" t-att-href="'/meb/booking/%s/pdf?access_token=%s' % (booking.id, token)">Print cutting list</a>
+      <div class="table-responsive"><table class="table table-bordered meb_detail_table"><thead><tr><th>#</th><th>Panel</th><th>Length mm</th><th>Width mm</th><th>L1</th><th>L2</th><th>W1</th><th>W2</th><th>Qty</th><th>Edging in</th><th>Edging ft</th><th>Sheet</th></tr></thead><tbody>
+        <t t-foreach="booking.line_ids" t-as="line"><tr><td t-out="line_index + 1"/><td><span t-field="line.panel_name"/></td><td><span t-field="line.length_mm"/></td><td><span t-field="line.width_mm"/></td><td t-out="'✓' if line.edge_l1 else '—'"/><td t-out="'✓' if line.edge_l2 else '—'"/><td t-out="'✓' if line.edge_w1 else '—'"/><td t-out="'✓' if line.edge_w2 else '—'"/><td><span t-field="line.qty"/></td><td><span t-field="line.edging_in"/></td><td><span t-field="line.edging_ft"/></td><td><span t-field="line.sheet_product_id.display_name"/></td></tr></t>
+      </tbody></table></div><p><strong>Total panels: <span t-field="booking.total_panels"/> · Edging: <span t-field="booking.total_edging_in"/> in / <span t-field="booking.total_edging_ft"/> ft</strong></p>
+      <p t-field="booking.note"/><div t-if="booking.attachment_ids"><h3 class="h5">Submitted files</h3><ul><li t-foreach="booking.attachment_ids" t-as="attachment"><a t-att-href="'/meb/booking/%s/attachment/%s?access_token=%s' % (booking.id, attachment.id, token)" t-out="attachment.name"/></li></ul></div>
+      <a href="/meb/booking" class="btn btn-outline-primary">New booking</a></div>
+    </div></t>
+  </template>
+</odoo>
